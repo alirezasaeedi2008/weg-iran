@@ -12,9 +12,6 @@ import ProductsPage from './pages/ProductsPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import ComparePage from './pages/ComparePage';
 import WishlistPage from './pages/WishlistPage';
-import CartPage from './pages/CartPage';
-import CheckoutPage from './pages/CheckoutPage';
-import OrderSuccessPage from './pages/OrderSuccessPage';
 import QuotePage from './pages/QuotePage';
 import QuoteSuccessPage from './pages/QuoteSuccessPage';
 import ArticlesPage from './pages/ArticlesPage';
@@ -85,9 +82,6 @@ export default function App() {
                   <Route path="products/:slug" element={<ProductDetailPage />} />
                   <Route path="compare" element={<ComparePage />} />
                   <Route path="wishlist" element={<WishlistPage />} />
-                  <Route path="cart" element={<CartPage />} />
-                  <Route path="checkout" element={<CheckoutPage />} />
-                  <Route path="checkout/success/:orderId" element={<OrderSuccessPage />} />
                   <Route path="quote" element={<QuotePage />} />
                   <Route path="quote/success/:quoteId" element={<QuoteSuccessPage />} />
                   <Route path="articles" element={<ArticlesPage />} />

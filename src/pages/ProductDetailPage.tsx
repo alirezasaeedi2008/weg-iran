@@ -9,7 +9,6 @@ import {
   Info,
   Package,
   ShieldCheck,
-  ShoppingCart,
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { useStore } from '../context/StoreContext';
@@ -45,7 +44,6 @@ export default function ProductDetailPage() {
   const navigate = useNavigate();
   const { db } = useData();
   const {
-    addToCart,
     addToQuote,
     isWishlisted,
     toggleWishlist,
@@ -92,14 +90,11 @@ export default function ProductDetailPage() {
     );
   }
 
-  const purchasable = product.price !== null && product.salesMode !== 'quote';
-  const quotable = product.salesMode !== 'fixed' || product.price === null;
+  const quotable = product.active;
   const inStock = product.stock > 0;
   const priceVisible = product.price !== null && product.salesMode !== 'quote';
   const wishlisted = isWishlisted(product.id);
   const compared = isCompared(product.id);
-  const maxQty = purchasable ? Math.max(1, product.stock) : undefined;
-  const showQty = Boolean((quotable && !purchasable) || (purchasable && inStock));
 
   const handleWishlist = () => {
     const added = toggleWishlist(product.id);
@@ -112,17 +107,6 @@ export default function ProductDetailPage() {
     if (result === 'added') toast.success('به جدول مقایسه اضافه شد (حداکثر ۴ محصول).');
     else if (result === 'removed') toast.info('از جدول مقایسه حذف شد.');
     else toast.warning('حداکثر ۴ محصول را می‌توانید هم‌زمان مقایسه کنید.');
-  };
-
-  const handleAddToCart = () => {
-    if (!purchasable) return;
-    const result = addToCart(product.id, qty, product.stock);
-    if (!result.ok) {
-      toast.error('موجودی نمایشی کافی نیست؛ تعداد کمتری انتخاب کنید.');
-      return;
-    }
-    if (result.limited) toast.warning(`فقط تا سقف موجودی نمایشی (${formatNumber(result.qty)} عدد) به سبد اضافه شد.`);
-    else toast.success(`${formatNumber(result.qty)} عدد «${product.name}» به سبد خرید اضافه شد.`);
   };
 
   const handleAddToQuote = () => {
@@ -287,7 +271,7 @@ export default function ProductDetailPage() {
           </div>
         </section>
 
-        <section aria-label="اطلاعات و خرید محصول">
+        <section aria-label="اطلاعات محصول">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
             {brand ? <BrandMark englishName={brand.englishName} color="#14283F" size="sm" /> : null}
             <span className="h-1 w-1 rounded-full bg-navy/20" aria-hidden="true" />
@@ -341,33 +325,17 @@ export default function ProductDetailPage() {
               <span className="text-muted">ارسال: محاسبه در مرحله سفارش</span>
             </div>
 
-            {showQty ? (
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className="text-[12px] font-semibold text-navy">تعداد</span>
-                <QuantityStepper value={qty} onChange={setQty} min={1} max={maxQty} label="تعداد محصول" />
-                <span className="text-[11px] text-muted">
-                  {purchasable ? `حداکثر موجودی نمایشی: ${formatNumber(product.stock)} عدد` : 'تعداد درخواستی؛ در فرم استعلام نیز قابل ویرایش است.'}
-                </span>
-              </div>
-            ) : null}
+            <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="text-[12px] font-semibold text-navy">تعداد</span>
+              <QuantityStepper value={qty} onChange={setQty} min={1} label="تعداد محصول" />
+              <span className="text-[11px] text-muted">تعداد درخواستی؛ در فرم استعلام نیز قابل ویرایش است.</span>
+            </div>
 
-            <div className={cn('mt-5 grid gap-2.5', purchasable && quotable ? 'sm:grid-cols-2' : 'grid-cols-1')}>
-              {purchasable ? (
-                <button type="button" onClick={handleAddToCart} disabled={!inStock} className="btn btn-accent btn-lg w-full">
-                  <ShoppingCart className="h-[18px] w-[18px]" aria-hidden="true" />
-                  {inStock ? 'افزودن به سبد خرید' : 'ناموجود در انبار نمایشی'}
-                </button>
-              ) : null}
-              {quotable ? (
-                <button
-                  type="button"
-                  onClick={handleAddToQuote}
-                  className={cn('btn btn-lg w-full', purchasable ? 'btn-outline-navy' : 'btn-accent')}
-                >
-                  <FileText className="h-[18px] w-[18px]" aria-hidden="true" />
-                  درخواست استعلام قیمت
-                </button>
-              ) : null}
+            <div className="mt-5">
+              <button type="button" onClick={handleAddToQuote} className="btn btn-accent btn-lg w-full">
+                <FileText className="h-[18px] w-[18px]" aria-hidden="true" />
+                افزودن به درخواست استعلام قیمت
+              </button>
             </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-1.5">

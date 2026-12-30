@@ -49,7 +49,7 @@ export default function AccountOverview() {
     {
       label: 'نشانی‌های ذخیره‌شده',
       value: db.user.addresses.length,
-      hint: 'برای تسویه سریع‌تر سفارش',
+      hint: 'برای درج سریع‌تر در درخواست‌ها',
       Icon: MapPin,
       to: '/account/addresses',
     },
@@ -117,7 +117,7 @@ export default function AccountOverview() {
                 <ShoppingBag className="h-5 w-5" aria-hidden="true" />
               </span>
               <p className="mt-3 text-[13px] font-semibold text-navy">هنوز سفارشی ثبت نکرده‌اید</p>
-              <p className="mt-1 max-w-xs text-[11px] leading-6 text-muted">از کاتالوگ محصولات، کالای موردنیاز خود را به سبد خرید اضافه کنید.</p>
+              <p className="mt-1 max-w-xs text-[11px] leading-6 text-muted">محصولات موردنیاز خود را از کاتالوگ انتخاب و درخواست استعلام ثبت کنید.</p>
               <Link to="/products" className="btn btn-outline btn-sm mt-4">مشاهده محصولات</Link>
             </div>
           ) : (

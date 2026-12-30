@@ -8,7 +8,6 @@ import {
   Menu,
   Phone,
   Search,
-  ShoppingCart,
   UserRound,
   X,
 } from 'lucide-react';
@@ -50,7 +49,7 @@ const drawerLinks = [
 
 export function Header() {
   const { db } = useData();
-  const { cartCount, wishlistCount, compareCount } = useStore();
+  const { wishlistCount, compareCount } = useStore();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -198,10 +197,6 @@ export function Header() {
                 <Link to="/wishlist" className="icon-btn relative hidden md:inline-flex" aria-label={`علاقه‌مندی‌ها (${formatNumber(wishlistCount)} مورد)`}>
                   <Heart className="h-[18px] w-[18px]" aria-hidden="true" />
                   <CountDot value={wishlistCount} />
-                </Link>
-                <Link to="/cart" className="icon-btn relative" aria-label={`سبد خرید (${formatNumber(cartCount)} قلم)`}>
-                  <ShoppingCart className="h-[18px] w-[18px]" aria-hidden="true" />
-                  <CountDot value={cartCount} />
                 </Link>
                 <Link to="/account" className="icon-btn hidden sm:inline-flex" aria-label="حساب کاربری">
                   <UserRound className="h-[18px] w-[18px]" aria-hidden="true" />

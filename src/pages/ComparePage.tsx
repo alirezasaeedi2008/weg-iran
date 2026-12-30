@@ -7,7 +7,7 @@ import { useToast } from '../context/ToastContext';
 import { cn } from '../lib/cn';
 import { formatNumber, formatPower, phaseLabels, salesModeLabels } from '../lib/format';
 import type { Product } from '../types';
-import { canBuyProduct, canQuoteProduct, ProductCard, salesModeBadge } from '../components/products/ProductCard';
+import { canQuoteProduct, ProductCard, salesModeBadge } from '../components/products/ProductCard';
 import { Breadcrumbs, EmptyState, StockBadge } from '../components/ui/Primitives';
 import { MotorVisual } from '../components/visuals/MotorVisual';
 
@@ -269,11 +269,7 @@ export default function ComparePage() {
                           <Link to={`/products/${product.slug}`} className="btn btn-navy btn-sm w-full">
                             مشاهده جزئیات
                           </Link>
-                          {canBuyProduct(product) ? (
-                            <span className="text-center text-[10px] leading-5 text-muted">
-                              {product.stock > 0 ? 'قابل افزودن به سبد خرید (نمایشی)' : 'ناموجود در انبار نمایشی'}
-                            </span>
-                          ) : canQuoteProduct(product) ? (
+                          {canQuoteProduct(product) ? (
                             <span className="text-center text-[10px] leading-5 text-muted">ثبت درخواست استعلام قیمت</span>
                           ) : null}
                         </div>

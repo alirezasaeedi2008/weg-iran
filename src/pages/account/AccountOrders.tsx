@@ -21,7 +21,7 @@ export function AccountOrders() {
         </div>
         {orders.length > 0 ? (
           <Link to="/products" className="inline-flex items-center gap-1.5 self-start rounded-full px-3 py-2 text-[12px] font-semibold text-navy transition-colors hover:bg-white/55 sm:self-auto">
-            ثبت سفارش جدید
+            مشاهده کاتالوگ
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         ) : null}
@@ -32,7 +32,7 @@ export function AccountOrders() {
           <EmptyState
             icon={<Package className="h-6 w-6" aria-hidden="true" />}
             title="هنوز سفارشی ثبت نکرده‌اید"
-            description="پس از افزودن محصولات به سبد خرید و تکمیل فرایند تسویه نمایشی، سفارش‌ها در این بخش نمایش داده می‌شوند."
+            description="سفارش‌های نمایشی ثبت‌شده (داده‌های نمونه) در این بخش نمایش داده می‌شوند."
             action={<Link to="/products" className="btn btn-accent">مشاهده محصولات</Link>}
           />
         </div>

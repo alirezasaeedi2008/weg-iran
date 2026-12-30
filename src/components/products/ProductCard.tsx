@@ -4,7 +4,6 @@ import {
   FileText,
   GitCompareArrows,
   Heart,
-  ShoppingCart,
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { useStore } from '../../context/StoreContext';
@@ -20,12 +19,8 @@ export function salesModeBadge(mode: Product['salesMode']): { label: string; cla
   return { label: 'قیمت + استعلام', className: 'badge-accent' };
 }
 
-export function canBuyProduct(product: Product): boolean {
-  return product.active && product.price !== null && product.salesMode !== 'quote';
-}
-
 export function canQuoteProduct(product: Product): boolean {
-  return product.active && product.salesMode !== 'fixed';
+  return product.active;
 }
 
 export function ProductCard({
@@ -37,7 +32,6 @@ export function ProductCard({
 }) {
   const { db } = useData();
   const {
-    addToCart,
     addToQuote,
     isWishlisted,
     toggleWishlist,
@@ -51,7 +45,6 @@ export function ProductCard({
   const category = db.categories.find((c) => c.id === product.categoryId);
   const wishlisted = isWishlisted(product.id);
   const compared = isCompared(product.id);
-  const purchasable = canBuyProduct(product);
   const quotable = canQuoteProduct(product);
   const inStock = product.stock > 0;
   const detailPath = `/products/${product.slug}`;
@@ -68,20 +61,6 @@ export function ProductCard({
     if (result === 'added') toast.success('به جدول مقایسه اضافه شد (حداکثر ۴ محصول).');
     else if (result === 'removed') toast.info('از جدول مقایسه حذف شد.');
     else toast.warning('حداکثر ۴ محصول را می‌توانید هم‌زمان مقایسه کنید.');
-  };
-
-  const handleAddToCart = () => {
-    if (!purchasable) return;
-    const result = addToCart(product.id, 1, product.stock);
-    if (!result.ok) {
-      toast.error('موجودی نمایشی این محصول کافی نیست یا محصول ناموجود است.');
-      return;
-    }
-    if (result.limited) {
-      toast.warning(`فقط تا سقف موجودی نمایشی (${formatNumber(result.qty)} عدد) به سبد اضافه شد.`);
-    } else {
-      toast.success(`«${product.name}» به سبد خرید اضافه شد.`);
-    }
   };
 
   const handleAddToQuote = () => {
@@ -125,18 +104,7 @@ export function ProductCard({
     </div>
   );
 
-  const quickAction = purchasable ? (
-    <button
-      type="button"
-      onClick={handleAddToCart}
-      disabled={!inStock}
-      className="inline-flex h-[2.3rem] w-[2.3rem] shrink-0 items-center justify-center rounded-full bg-accent text-navy shadow-[0_10px_22px_-12px_rgba(242,140,40,0.85)] transition-all duration-300 hover:bg-accent-400 active:scale-95 disabled:pointer-events-none disabled:opacity-35 disabled:shadow-none"
-      aria-label={`افزودن ${product.name} به سبد خرید`}
-      title={inStock ? 'افزودن به سبد خرید' : 'ناموجود در انبار نمایشی'}
-    >
-      <ShoppingCart className="h-4 w-4" aria-hidden="true" />
-    </button>
-  ) : quotable ? (
+  const quickAction = quotable ? (
     <button
       type="button"
       onClick={handleAddToQuote}

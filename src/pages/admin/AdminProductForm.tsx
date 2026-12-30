@@ -528,7 +528,7 @@ export default function AdminProductForm() {
           <div>
             <label htmlFor="product-mode" className="label">حالت فروش <span className="text-danger-500">*</span></label>
             <select id="product-mode" value={form.salesMode} onChange={(event) => update('salesMode', event.target.value as SalesMode)} className="select">
-              <option value="fixed">قیمت ثابت (فقط سبد خرید)</option>
+              <option value="fixed">قیمت ثابت (نمایش قیمت)</option>
               <option value="quote">استعلامی (فقط درخواست قیمت)</option>
               <option value="both">ترکیبی (قیمت ثابت + استعلام)</option>
             </select>

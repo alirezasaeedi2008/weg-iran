@@ -269,7 +269,7 @@ export default function AccountAddresses() {
         <div>
           <h2 className="text-[21px] font-black text-navy sm:text-[24px]">نشانی‌های ذخیره‌شده</h2>
           <p className="mt-1.5 text-[12px] leading-6 text-muted">
-            نشانی‌های تحویل خود را مدیریت کنید؛ نشانی پیش‌فرض به‌صورت خودکار در فرم تسویه نمایشی قرار می‌گیرد.
+            نشانی‌های تحویل خود را مدیریت کنید؛ نشانی پیش‌فرض به‌صورت خودکار در فرم درخواست استعلام قرار می‌گیرد.
           </p>
         </div>
         <button type="button" onClick={openAdd} className="btn btn-accent btn-sm self-start sm:self-auto">
@@ -283,7 +283,7 @@ export default function AccountAddresses() {
           <EmptyState
             icon={<MapPin className="h-6 w-6" aria-hidden="true" />}
             title="هنوز نشانی‌ای ذخیره نکرده‌اید"
-            description="برای تسویه سریع‌تر، نشانی دفتر، کارخانه یا محل تحویل خود را ذخیره کنید."
+            description="برای درج سریع‌تر نشانی در درخواست‌های استعلام، نشانی دفتر، کارخانه یا محل تحویل خود را ذخیره کنید."
             action={
               <button type="button" onClick={openAdd} className="btn btn-accent">
                 <Plus className="h-4 w-4" aria-hidden="true" />

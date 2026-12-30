@@ -127,11 +127,11 @@ export const salesModeLabels: Record<SalesMode, string> = {
 export function salesModeDescription(mode: SalesMode): string {
   switch (mode) {
     case 'fixed':
-      return 'این محصول با قیمت مشخص قابل افزودن به سبد خرید است.';
+      return 'این محصول با قیمت نمایشی مشخص ارائه شده است؛ برای ثبت سفارش، درخواست استعلام قیمت ثبت کنید.';
     case 'quote':
       return 'قیمت این محصول به‌صورت استعلامی اعلام می‌شود؛ درخواست خود را ثبت کنید.';
     case 'both':
-      return 'امکان خرید با قیمت ثابت و همچنین ثبت درخواست استعلام برای خرید سازمانی وجود دارد.';
+      return 'قیمت نمایشی دارد و امکان ثبت درخواست استعلام سازمانی نیز برای آن فراهم است.';
   }
 }
 

@@ -298,11 +298,6 @@ export interface Database {
   settings: AdminSettings;
 }
 
-export interface CartLine {
-  productId: ID;
-  qty: number;
-}
-
 export interface QuoteDraftLine {
   productId: ID;
   qty: number;
