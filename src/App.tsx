@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { AdminAuthProvider } from './context/AdminAuthContext';
+import { AuthProvider } from './context/AuthContext';
 import { DataProvider } from './context/DataContext';
 import { StoreProvider } from './context/StoreContext';
 import { ToastProvider } from './context/ToastContext';
@@ -19,6 +20,7 @@ import ArticleDetailPage from './pages/ArticleDetailPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
 import FaqPage from './pages/FaqPage';
+import LoginPage from './pages/LoginPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 import AccountLayout from './pages/account/AccountLayout';
@@ -69,67 +71,70 @@ function RouteFallback() {
 export default function App() {
   return (
     <ToastProvider>
-      <DataProvider>
-        <StoreProvider>
-          <AdminAuthProvider>
-            <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-              <ScrollToTop />
-              <Suspense fallback={<RouteFallback />}>
-              <Routes>
-                <Route element={<StoreLayout />}>
-                  <Route index element={<HomePage />} />
-                  <Route path="products" element={<ProductsPage />} />
-                  <Route path="products/:slug" element={<ProductDetailPage />} />
-                  <Route path="compare" element={<ComparePage />} />
-                  <Route path="wishlist" element={<WishlistPage />} />
-                  <Route path="quote" element={<QuotePage />} />
-                  <Route path="quote/success/:quoteId" element={<QuoteSuccessPage />} />
-                  <Route path="articles" element={<ArticlesPage />} />
-                  <Route path="articles/:slug" element={<ArticleDetailPage />} />
-                  <Route path="about" element={<AboutPage />} />
-                  <Route path="contact" element={<ContactPage />} />
-                  <Route path="faq" element={<FaqPage />} />
+      <AuthProvider>
+        <DataProvider>
+          <StoreProvider>
+            <AdminAuthProvider>
+              <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+                <ScrollToTop />
+                <Suspense fallback={<RouteFallback />}>
+                <Routes>
+                  <Route element={<StoreLayout />}>
+                    <Route index element={<HomePage />} />
+                    <Route path="products" element={<ProductsPage />} />
+                    <Route path="products/:slug" element={<ProductDetailPage />} />
+                    <Route path="compare" element={<ComparePage />} />
+                    <Route path="wishlist" element={<WishlistPage />} />
+                    <Route path="quote" element={<QuotePage />} />
+                    <Route path="quote/success/:quoteId" element={<QuoteSuccessPage />} />
+                    <Route path="articles" element={<ArticlesPage />} />
+                    <Route path="articles/:slug" element={<ArticleDetailPage />} />
+                    <Route path="about" element={<AboutPage />} />
+                    <Route path="contact" element={<ContactPage />} />
+                    <Route path="faq" element={<FaqPage />} />
+                    <Route path="login" element={<LoginPage />} />
 
-                  <Route path="account" element={<AccountLayout />}>
-                    <Route index element={<AccountOverview />} />
-                    <Route path="orders" element={<AccountOrders />} />
-                    <Route path="orders/:orderId" element={<AccountOrderDetail />} />
-                    <Route path="quotes" element={<AccountQuotes />} />
-                    <Route path="wishlist" element={<AccountWishlist />} />
-                    <Route path="profile" element={<AccountProfile />} />
-                    <Route path="company" element={<AccountCompany />} />
-                    <Route path="addresses" element={<AccountAddresses />} />
-                    <Route path="support" element={<AccountSupport />} />
+                    <Route path="account" element={<AccountLayout />}>
+                      <Route index element={<AccountOverview />} />
+                      <Route path="orders" element={<AccountOrders />} />
+                      <Route path="orders/:orderId" element={<AccountOrderDetail />} />
+                      <Route path="quotes" element={<AccountQuotes />} />
+                      <Route path="wishlist" element={<AccountWishlist />} />
+                      <Route path="profile" element={<AccountProfile />} />
+                      <Route path="company" element={<AccountCompany />} />
+                      <Route path="addresses" element={<AccountAddresses />} />
+                      <Route path="support" element={<AccountSupport />} />
+                    </Route>
+
+                    <Route path="*" element={<NotFoundPage />} />
                   </Route>
 
-                  <Route path="*" element={<NotFoundPage />} />
-                </Route>
-
-                <Route path="/admin/login" element={<AdminLogin />} />
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<AdminOverview />} />
-                  <Route path="products" element={<AdminProducts />} />
-                  <Route path="products/new" element={<AdminProductForm />} />
-                  <Route path="products/:id/edit" element={<AdminProductForm />} />
-                  <Route path="categories" element={<AdminCategories />} />
-                  <Route path="brands" element={<AdminBrands />} />
-                  <Route path="inventory" element={<AdminInventory />} />
-                  <Route path="orders" element={<AdminOrders />} />
-                  <Route path="quotes" element={<AdminQuotes />} />
-                  <Route path="customers" element={<AdminCustomers />} />
-                  <Route path="content" element={<AdminContent />} />
-                  <Route path="banners" element={<AdminBanners />} />
-                  <Route path="reports" element={<AdminReports />} />
-                  <Route path="users" element={<AdminUsers />} />
-                  <Route path="settings" element={<AdminSettings />} />
-                  <Route path="*" element={<Navigate to="/admin" replace />} />
-                </Route>
-              </Routes>
-              </Suspense>
-            </HashRouter>
-          </AdminAuthProvider>
-        </StoreProvider>
-      </DataProvider>
+                  <Route path="/admin/login" element={<AdminLogin />} />
+                  <Route path="/admin" element={<AdminLayout />}>
+                    <Route index element={<AdminOverview />} />
+                    <Route path="products" element={<AdminProducts />} />
+                    <Route path="products/new" element={<AdminProductForm />} />
+                    <Route path="products/:id/edit" element={<AdminProductForm />} />
+                    <Route path="categories" element={<AdminCategories />} />
+                    <Route path="brands" element={<AdminBrands />} />
+                    <Route path="inventory" element={<AdminInventory />} />
+                    <Route path="orders" element={<AdminOrders />} />
+                    <Route path="quotes" element={<AdminQuotes />} />
+                    <Route path="customers" element={<AdminCustomers />} />
+                    <Route path="content" element={<AdminContent />} />
+                    <Route path="banners" element={<AdminBanners />} />
+                    <Route path="reports" element={<AdminReports />} />
+                    <Route path="users" element={<AdminUsers />} />
+                    <Route path="settings" element={<AdminSettings />} />
+                    <Route path="*" element={<Navigate to="/admin" replace />} />
+                  </Route>
+                </Routes>
+                </Suspense>
+              </HashRouter>
+            </AdminAuthProvider>
+          </StoreProvider>
+        </DataProvider>
+      </AuthProvider>
     </ToastProvider>
   );
 }

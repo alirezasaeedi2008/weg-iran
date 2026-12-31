@@ -3,7 +3,7 @@ import { Clock, Hash, MapPin, RotateCcw, Save, ShieldCheck, Store } from 'lucide
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
 import { formatDateTime, formatNumber, toEnglishDigits } from '../../lib/format';
-import { removeStorage } from '../../lib/storage';
+import { removeSession, removeStorage } from '../../lib/storage';
 import {
   cleanErrors,
   hasErrors,
@@ -107,6 +107,9 @@ export default function AdminSettings() {
     removeStorage('wishlist:v1');
     removeStorage('compare:v1');
     removeStorage('quote-draft:v1');
+    removeStorage('customer-session:v1');
+    removeSession('customer-otp:v1');
+    removeStorage('user-accounts:v1');
     resetAllData();
     setResetOpen(false);
     toast.success('داده‌های نمایشی به حالت اولیه بازگشت.');

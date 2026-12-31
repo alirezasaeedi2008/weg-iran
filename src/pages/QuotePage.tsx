@@ -12,6 +12,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
@@ -66,10 +67,11 @@ const steps = [
 
 export default function QuotePage() {
   const { db, addQuote } = useData();
+  const { isLoggedIn } = useAuth();
   const { quoteDraft, updateQuoteQty, removeFromQuote, clearQuoteDraft } = useStore();
   const toast = useToast();
   const navigate = useNavigate();
-  const defaultAddress = db.user.addresses.find((a) => a.isDefault) ?? db.user.addresses[0];
+  const defaultAddress = isLoggedIn ? db.user.addresses.find((a) => a.isDefault) ?? db.user.addresses[0] : undefined;
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [files, setFiles] = useState<UploadedFileMeta[]>([]);
@@ -78,10 +80,10 @@ export default function QuotePage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState<QuoteForm>(() => ({
-    companyName: db.user.company.name,
-    contactName: db.user.profile.fullName,
-    phone: db.user.profile.phone,
-    email: db.user.company.email || db.user.profile.email,
+    companyName: isLoggedIn ? db.user.company.name : '',
+    contactName: isLoggedIn ? db.user.profile.fullName : '',
+    phone: isLoggedIn ? db.user.profile.phone : '',
+    email: isLoggedIn ? db.user.company.email || db.user.profile.email : '',
     projectDescription: '',
     deliveryLocation: defaultAddress ? `${defaultAddress.province}، ${defaultAddress.city}` : '',
   }));

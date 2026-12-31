@@ -1,22 +1,26 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Building2, FileText, Heart, MapPin, Package, Plus, ShoppingBag } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useStore } from '../../context/StoreContext';
 import { formatDate, formatNumber } from '../../lib/format';
+import { normalizePhone } from '../../lib/validation';
 import { OrderStatusBadge, QuoteStatusBadge } from '../../components/ui/Primitives';
 
 export default function AccountOverview() {
   const { db } = useData();
+  const { phone } = useAuth();
   const { wishlistCount } = useStore();
   const profile = db.user.profile;
   const company = db.user.company;
+  const currentPhone = normalizePhone(phone ?? '');
 
   const orders = db.orders
-    .filter((o) => o.isDemoUser)
+    .filter((o) => normalizePhone(o.phone) === currentPhone)
     .slice()
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
   const quotes = db.quotations
-    .filter((q) => q.isDemoUser)
+    .filter((q) => normalizePhone(q.phone) === currentPhone)
     .slice()
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 

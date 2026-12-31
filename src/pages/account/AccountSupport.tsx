@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { AlertTriangle, Headphones, Loader2, Plus, Send } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
 import {
@@ -9,7 +10,7 @@ import {
 } from '../../data/constants';
 import { cn } from '../../lib/cn';
 import { formatDate, formatPhone } from '../../lib/format';
-import { cleanErrors, hasErrors, type FormErrors } from '../../lib/validation';
+import { cleanErrors, hasErrors, normalizePhone, type FormErrors } from '../../lib/validation';
 import type { TicketPriority } from '../../types';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState, TicketStatusBadge } from '../../components/ui/Primitives';
@@ -29,8 +30,13 @@ const priorityTone: Record<TicketPriority, string> = {
 
 export default function AccountSupport() {
   const { db, addTicket } = useData();
+  const { phone } = useAuth();
   const toast = useToast();
-  const tickets = db.tickets.slice().sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const currentPhone = normalizePhone(phone ?? '');
+  const tickets = db.tickets
+    .filter((ticket) => (ticket.phone ? normalizePhone(ticket.phone) === currentPhone : currentPhone === '09121234567'))
+    .slice()
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   const [modalOpen, setModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);

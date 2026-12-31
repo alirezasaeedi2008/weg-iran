@@ -12,6 +12,7 @@ import {
   Send,
   ShieldCheck,
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useData } from '../context/DataContext';
 import { useToast } from '../context/ToastContext';
 import { DEMO_CONTACT, SUPPORT_CATEGORIES } from '../data/constants';
@@ -49,12 +50,13 @@ export default function ContactPage() {
   const [searchParams] = useSearchParams();
   const isConsultation = searchParams.get('type') === 'consultation';
   const { db, addTicket } = useData();
+  const { isLoggedIn } = useAuth();
   const toast = useToast();
 
   const [form, setForm] = useState<ContactForm>(() => ({
-    fullName: db.user.profile.fullName,
-    phone: db.user.profile.phone,
-    email: db.user.profile.email,
+    fullName: isLoggedIn ? db.user.profile.fullName : '',
+    phone: isLoggedIn ? db.user.profile.phone : '',
+    email: isLoggedIn ? db.user.profile.email : '',
     category: isConsultation ? 'مشاوره فنی' : SUPPORT_CATEGORIES[0],
     subject: isConsultation ? 'درخواست مشاوره فنی برای انتخاب محصول' : '',
     description: '',
@@ -204,7 +206,7 @@ export default function ContactPage() {
                 </span>
                 <div>
                   <h2 className="text-[15px] font-black text-navy">فرم درخواست</h2>
-                  <p className="mt-0.5 text-[11px] leading-5 text-muted">فیلدهای ستاره‌دار الزامی هستند. اطلاعات تماس از حساب نمایشی شما خوانده شده است.</p>
+                  <p className="mt-0.5 text-[11px] leading-5 text-muted">فیلدهای ستاره‌دار الزامی هستند. در صورت ورود، اطلاعات تماس از حساب کاربری شما قرار داده می‌شود.</p>
                 </div>
               </div>
 

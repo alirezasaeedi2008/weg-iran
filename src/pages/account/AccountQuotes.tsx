@@ -1,18 +1,22 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { FileText, FolderOpen, Plus } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { formatDate, formatDateTime, formatFileSize, formatNumber, formatPhone } from '../../lib/format';
+import { normalizePhone } from '../../lib/validation';
 import type { QuoteRequest } from '../../types';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState, QuoteStatusBadge } from '../../components/ui/Primitives';
 
 export default function AccountQuotes() {
   const { db } = useData();
+  const { phone } = useAuth();
+  const currentPhone = normalizePhone(phone ?? '');
   const [selected, setSelected] = useState<QuoteRequest | null>(null);
 
   const quotes = db.quotations
-    .filter((q) => q.isDemoUser)
+    .filter((q) => normalizePhone(q.phone) === currentPhone)
     .slice()
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 

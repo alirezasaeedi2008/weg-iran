@@ -1,14 +1,18 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Package } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { formatDate, formatNumber } from '../../lib/format';
+import { normalizePhone } from '../../lib/validation';
 import { OrderDetailView } from '../../components/orders/OrderDetailView';
 import { Breadcrumbs, EmptyState, OrderStatusBadge } from '../../components/ui/Primitives';
 
 export function AccountOrders() {
   const { db } = useData();
+  const { phone } = useAuth();
+  const currentPhone = normalizePhone(phone ?? '');
   const orders = db.orders
-    .filter((o) => o.isDemoUser)
+    .filter((o) => normalizePhone(o.phone) === currentPhone)
     .slice()
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
@@ -32,7 +36,7 @@ export function AccountOrders() {
           <EmptyState
             icon={<Package className="h-6 w-6" aria-hidden="true" />}
             title="هنوز سفارشی ثبت نکرده‌اید"
-            description="سفارش‌های نمایشی ثبت‌شده (داده‌های نمونه) در این بخش نمایش داده می‌شوند."
+            description="سفارش‌های ثبت‌شده با شماره موبایل شما در این بخش نمایش داده می‌شوند."
             action={<Link to="/products" className="btn btn-accent">مشاهده محصولات</Link>}
           />
         </div>
@@ -80,7 +84,9 @@ export function AccountOrders() {
 export function AccountOrderDetail() {
   const { orderId } = useParams<{ orderId: string }>();
   const { db } = useData();
-  const order = db.orders.find((o) => o.id === orderId || o.code === orderId);
+  const { phone } = useAuth();
+  const currentPhone = normalizePhone(phone ?? '');
+  const order = db.orders.find((o) => (o.id === orderId || o.code === orderId) && normalizePhone(o.phone) === currentPhone);
 
   if (!order) {
     return (

@@ -11,6 +11,7 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 import { useData } from '../../context/DataContext';
 import { useStore } from '../../context/StoreContext';
 import { DEMO_CONTACT } from '../../data/constants';
@@ -50,6 +51,7 @@ const drawerLinks = [
 
 export function Header() {
   const { db } = useData();
+  const { isLoggedIn } = useAuth();
   const { wishlistCount, compareCount } = useStore();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -211,7 +213,7 @@ export function Header() {
                   <Heart className="h-[18px] w-[18px]" aria-hidden="true" />
                   <CountDot value={wishlistCount} />
                 </Link>
-                <Link to="/account" className="icon-btn hidden sm:inline-flex" aria-label="حساب کاربری">
+                <Link to="/account" className="icon-btn hidden sm:inline-flex" aria-label={isLoggedIn ? 'حساب کاربری' : 'ورود یا حساب کاربری'} title={isLoggedIn ? 'حساب کاربری' : 'ورود با شماره موبایل'}>
                   <UserRound className="h-[18px] w-[18px]" aria-hidden="true" />
                 </Link>
               </div>
@@ -281,7 +283,7 @@ export function Header() {
               <div className="my-5 h-px bg-navy/[0.07]" />
 
               <div className="flex flex-wrap gap-x-5 gap-y-2 px-3 text-[12.5px] font-medium text-navy/75">
-                <Link to="/account" className="transition-colors hover:text-navy">حساب کاربری</Link>
+                <Link to="/account" className="transition-colors hover:text-navy">{isLoggedIn ? 'حساب کاربری' : 'ورود / ثبت‌نام'}</Link>
                 <Link to="/wishlist" className="transition-colors hover:text-navy">علاقه‌مندی‌ها ({formatNumber(wishlistCount)})</Link>
                 <Link to="/compare" className="transition-colors hover:text-navy">مقایسه ({formatNumber(compareCount)})</Link>
                 <Link to="/admin" className="text-muted transition-colors hover:text-navy">ورود مدیریت</Link>

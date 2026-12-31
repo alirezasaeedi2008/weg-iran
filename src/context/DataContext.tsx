@@ -1,9 +1,10 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { formatNumber, toEnglishDigits } from '../lib/format';
 import { uniqueSlug } from '../lib/slug';
-import { createId } from '../lib/storage';
+import { createId, readStorage, writeStorage } from '../lib/storage';
 import { normalizePhone } from '../lib/validation';
 import { loadDatabase, resetDatabase, saveDatabase } from '../services/db';
+import { useAuth } from './AuthContext';
 import type {
   Address,
   AdminPermission,
@@ -28,6 +29,7 @@ import type {
   SupportTicket,
   TicketPriority,
   UserProfile,
+  UserWorkspace,
 } from '../types';
 
 export type ProductInput = Omit<Product, 'id' | 'slug' | 'createdAt'>;
@@ -125,6 +127,15 @@ interface DataContextValue {
 }
 
 const DataContext = createContext<DataContextValue | null>(null);
+const ACCOUNTS_KEY = 'user-accounts:v1';
+
+function createEmptyWorkspace(phone: string): UserWorkspace {
+  return {
+    profile: { fullName: '', phone, email: '', nationalId: '', buyerType: 'individual' },
+    company: { name: '', economicCode: '', nationalId: '', industry: '', contactPerson: '', phone: '', email: '', address: '' },
+    addresses: [],
+  };
+}
 
 function nextQuoteRef(existing: string[], prefix = 'RFQ'): string {
   const cleanPrefix = prefix.trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || 'RFQ';
@@ -174,7 +185,33 @@ function upsertCustomer(
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
+  const { phone } = useAuth();
   const [db, setDb] = useState<Database>(() => loadDatabase());
+  const activePhoneRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!phone) {
+      if (!activePhoneRef.current) return;
+      const accounts = readStorage<Record<string, UserWorkspace>>(ACCOUNTS_KEY, {});
+      accounts[activePhoneRef.current] = db.user;
+      writeStorage(ACCOUNTS_KEY, accounts);
+      return;
+    }
+    if (activePhoneRef.current === phone) return;
+    const accounts = readStorage<Record<string, UserWorkspace>>(ACCOUNTS_KEY, {});
+    const previousPhone = activePhoneRef.current;
+    if (previousPhone && previousPhone !== phone) accounts[previousPhone] = db.user;
+    let target = accounts[phone];
+    if (!target) {
+      target = db.user.profile.phone === phone ? db.user : createEmptyWorkspace(phone);
+      accounts[phone] = target;
+    }
+    writeStorage(ACCOUNTS_KEY, accounts);
+    activePhoneRef.current = phone;
+    setDb((prev) => ({ ...prev, user: target as UserWorkspace }));
+    // با تغییر شماره ورود، فضای کاری همان شماره بارگذاری شود.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phone]);
 
   const commit = (next: Database): void => {
     saveDatabase(next);
@@ -405,12 +442,22 @@ export function DataProvider({ children }: { children: ReactNode }) {
     return ticket;
   };
 
+  const persistUser = (nextUser: UserWorkspace): void => {
+    const activePhone = activePhoneRef.current;
+    if (activePhone) {
+      const accounts = readStorage<Record<string, UserWorkspace>>(ACCOUNTS_KEY, {});
+      accounts[activePhone] = nextUser;
+      writeStorage(ACCOUNTS_KEY, accounts);
+    }
+    commit({ ...db, user: nextUser });
+  };
+
   const updateProfile = (profile: UserProfile): void => {
-    commit({ ...db, user: { ...db.user, profile } });
+    persistUser({ ...db.user, profile });
   };
 
   const updateCompany = (company: CompanyInfo): void => {
-    commit({ ...db, user: { ...db.user, company } });
+    persistUser({ ...db.user, company });
   };
 
   const saveAddress = (input: AddressInput): Address => {
@@ -430,7 +477,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     } else if (!next.some((a) => a.isDefault) && next.length > 0) {
       next = next.map((a, index) => ({ ...a, isDefault: index === 0 }));
     }
-    commit({ ...db, user: { ...db.user, addresses: next } });
+    persistUser({ ...db.user, addresses: next });
     return normalized;
   };
 
@@ -439,16 +486,13 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (next.length > 0 && !next.some((a) => a.isDefault)) {
       next = next.map((a, index) => ({ ...a, isDefault: index === 0 }));
     }
-    commit({ ...db, user: { ...db.user, addresses: next } });
+    persistUser({ ...db.user, addresses: next });
   };
 
   const setDefaultAddress = (id: ID): void => {
-    commit({
-      ...db,
-      user: {
-        ...db.user,
-        addresses: db.user.addresses.map((a) => ({ ...a, isDefault: a.id === id })),
-      },
+    persistUser({
+      ...db.user,
+      addresses: db.user.addresses.map((a) => ({ ...a, isDefault: a.id === id })),
     });
   };
 
