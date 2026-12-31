@@ -59,7 +59,7 @@ export default function ArticleDetailPage() {
           </header>
 
           <div className="glass mt-6 rounded-[30px] p-2.5">
-            <ArticleVisual icon={article.icon} category={article.category} className="h-52 rounded-[22px] sm:h-72" />
+            <ArticleVisual icon={article.icon} image={article.image} category={article.category} className="h-52 rounded-[22px] sm:h-72" />
           </div>
 
           <div className="glass mt-6 rounded-[30px] p-6 sm:p-8">

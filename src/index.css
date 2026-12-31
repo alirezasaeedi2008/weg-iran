@@ -79,7 +79,10 @@
     z-index: 0;
     overflow: hidden;
     pointer-events: none;
-    background: #f5f7fa;
+    background:
+      radial-gradient(980px 520px at 88% -8%, rgba(13, 41, 90, 0.12), transparent 62%),
+      radial-gradient(780px 460px at 2% 4%, rgba(242, 140, 40, 0.09), transparent 64%),
+      #f5f7fa;
   }
 
   .ambient-bg::after {
@@ -100,12 +103,12 @@
   }
 
   .orb-blue {
-    width: 620px;
-    height: 620px;
-    top: -230px;
-    right: -140px;
-    background: radial-gradient(circle at 40% 40%, rgba(178, 205, 244, 0.9), rgba(206, 223, 248, 0.35) 60%, transparent 72%);
-    opacity: 0.7;
+    width: 640px;
+    height: 640px;
+    top: -240px;
+    right: -150px;
+    background: radial-gradient(circle at 40% 40%, rgba(13, 41, 90, 0.36), rgba(30, 75, 147, 0.2) 55%, transparent 72%);
+    opacity: 0.8;
   }
 
   .orb-peach {
@@ -113,19 +116,19 @@
     height: 560px;
     top: 30%;
     left: -220px;
-    background: radial-gradient(circle at 50% 50%, rgba(255, 214, 174, 0.85), rgba(255, 232, 210, 0.3) 58%, transparent 72%);
-    opacity: 0.62;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 196, 140, 0.86), rgba(255, 224, 194, 0.32) 58%, transparent 72%);
+    opacity: 0.68;
     animation-delay: -5s;
     animation-duration: 20s;
   }
 
   .orb-lilac {
-    width: 600px;
-    height: 600px;
-    bottom: -260px;
-    right: 12%;
-    background: radial-gradient(circle at 50% 50%, rgba(206, 200, 242, 0.78), rgba(226, 223, 247, 0.28) 58%, transparent 72%);
-    opacity: 0.55;
+    width: 620px;
+    height: 620px;
+    bottom: -270px;
+    right: 10%;
+    background: radial-gradient(circle at 50% 50%, rgba(13, 41, 90, 0.24), rgba(68, 114, 184, 0.16) 55%, transparent 72%);
+    opacity: 0.72;
     animation-delay: -9s;
     animation-duration: 24s;
   }
@@ -215,12 +218,13 @@
   }
 
   .btn-navy {
-    @apply bg-navy text-white;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.14) inset, 0 12px 26px -14px rgba(20, 40, 63, 0.75);
+    @apply bg-brand text-white;
+    background-image: linear-gradient(180deg, #17408a 0%, #0d295a 58%, #0a2148 100%);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 12px 26px -14px rgba(13, 41, 90, 0.8);
   }
 
   .btn-navy:hover {
-    @apply bg-navy-800;
+    background-image: linear-gradient(180deg, #1c4a9d 0%, #103468 58%, #0d295a 100%);
   }
 
   .btn-outline {
@@ -233,12 +237,12 @@
   }
 
   .btn-outline-navy {
-    @apply border border-navy/15 bg-white/35 text-navy backdrop-blur-xl;
+    @apply border border-brand/20 bg-white/35 text-brand backdrop-blur-xl;
     box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset;
   }
 
   .btn-outline-navy:hover {
-    @apply border-navy/35 bg-white/75;
+    @apply border-brand/45 bg-white/75;
   }
 
   .btn-ghost {
@@ -267,13 +271,13 @@
   }
 
   .icon-btn {
-    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-navy/75 transition-all duration-300 ease-apple hover:bg-white/70 hover:text-navy active:scale-95 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40;
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-navy/75 transition-all duration-300 ease-apple hover:bg-white/70 hover:text-brand active:scale-95 focus-visible:ring-2 focus-visible:ring-accent/50 focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40;
   }
 
   /* ---------- Forms ---------- */
   .input {
-    @apply w-full rounded-2xl border border-white/70 bg-white/55 px-4 py-3 text-sm text-ink placeholder:text-muted/70 transition-all duration-300 focus:border-navy/20 focus:bg-white/80 focus:outline-none focus:ring-4 focus:ring-navy/[0.06] disabled:cursor-not-allowed disabled:bg-white/30 disabled:text-muted;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(20, 40, 63, 0.03);
+    @apply w-full rounded-2xl border border-white/70 bg-white/55 px-4 py-3 text-sm text-ink placeholder:text-muted/70 transition-all duration-300 focus:border-brand/30 focus:bg-white/80 focus:outline-none focus:ring-4 focus:ring-brand/[0.08] disabled:cursor-not-allowed disabled:bg-white/30 disabled:text-muted;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 1px 2px rgba(13, 41, 90, 0.04);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
   }
@@ -312,7 +316,7 @@
   }
 
   .badge-navy {
-    @apply bg-navy/[0.06] text-navy;
+    @apply bg-brand/[0.08] text-brand;
   }
 
   .badge-accent {
@@ -354,7 +358,7 @@
   }
 
   .page-title {
-    @apply text-balance text-[26px] font-black leading-[1.5] text-navy sm:text-[32px];
+    @apply text-balance text-[26px] font-black leading-[1.5] text-brand sm:text-[32px];
   }
 
   .page-lead {
@@ -362,7 +366,7 @@
   }
 
   .link-muted {
-    @apply text-muted transition-colors hover:text-navy;
+    @apply text-muted transition-colors hover:text-brand;
   }
 
   .pattern-grid {
@@ -391,7 +395,7 @@
   }
 
   .table-base thead th {
-    @apply whitespace-nowrap border-b border-line bg-white/45 px-4 py-3 text-xs font-bold text-navy-700;
+    @apply whitespace-nowrap border-b border-line bg-white/45 px-4 py-3 text-xs font-bold text-brand;
   }
 
   .table-base tbody td {
@@ -455,7 +459,7 @@
   }
 
   .admin-segmented-btn[aria-pressed='true'] {
-    @apply bg-navy text-white;
+    @apply bg-brand text-white;
     box-shadow: 0 8px 18px -12px rgba(20, 40, 63, 0.75);
   }
 

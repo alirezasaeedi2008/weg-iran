@@ -4,6 +4,7 @@ import { ChevronDown, Search } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { POWER_BUCKETS } from '../../data/constants';
 import { formatNumber } from '../../lib/format';
+import { categoryOptionLabel, flattenCategoryTree } from '../../lib/categories';
 
 export function SmartSearch() {
   const { db } = useData();
@@ -12,7 +13,7 @@ export function SmartSearch() {
   const [power, setPower] = useState('');
   const [rpm, setRpm] = useState('');
 
-  const categories = db.categories.slice().sort((a, b) => a.order - b.order);
+  const categories = flattenCategoryTree(db.categories);
   const rpmOptions = useMemo(
     () => Array.from(new Set(db.products.filter((p) => p.active).map((p) => p.rpm))).sort((a, b) => a - b),
     [db.products],
@@ -47,9 +48,9 @@ export function SmartSearch() {
                 className="w-full appearance-none bg-transparent pl-6 text-[13px] font-semibold text-navy focus:outline-none"
               >
                 <option value="">همه دسته‌بندی‌ها</option>
-                {categories.map((item) => (
+                {categories.map(({ category: item, depth }) => (
                   <option key={item.id} value={item.slug}>
-                    {item.name}
+                    {categoryOptionLabel(item, depth)}
                   </option>
                 ))}
               </select>

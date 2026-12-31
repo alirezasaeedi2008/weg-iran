@@ -51,7 +51,7 @@ export default function AccountLayout() {
           <p className="page-lead mt-2.5">سفارش‌ها، استعلام‌ها و اطلاعات حساب خود را در یک نگاه مدیریت کنید.</p>
         </div>
         <div className="hidden items-center gap-3 self-start rounded-full border border-white/65 bg-white/45 py-2 pe-4 ps-2 backdrop-blur-xl sm:flex sm:self-auto lg:hidden">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-[13px] font-black text-white">{initial}</span>
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand text-[13px] font-black text-white">{initial}</span>
           <div>
             <p className="text-[12px] font-semibold leading-5 text-navy">{db.user.profile.fullName}</p>
             <p className="text-[10px] leading-4 text-muted">کاربر نمایشی</p>
@@ -68,7 +68,7 @@ export default function AccountLayout() {
         <aside className="hidden lg:block">
           <div className="glass sticky top-[96px] overflow-hidden rounded-[28px] p-2.5">
             <div className="flex items-center gap-3 px-3 pb-3 pt-3">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy text-[15px] font-black text-white">{initial}</span>
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-[15px] font-black text-white">{initial}</span>
               <div className="min-w-0">
                 <p className="truncate text-[13px] font-bold text-navy">{db.user.profile.fullName}</p>
                 <p className="mt-0.5 truncate text-[10.5px] text-muted">{db.user.company.name || 'خریدار شخصی'}</p>

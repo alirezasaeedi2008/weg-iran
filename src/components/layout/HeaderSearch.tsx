@@ -139,14 +139,18 @@ export function HeaderSearch({ open, onClose }: { open: boolean; onClose: () => 
                       onClick={onClose}
                       className="flex items-center gap-3 rounded-[20px] p-2.5 transition-colors hover:bg-white/65"
                     >
-                      <span className="glass-stage flex h-12 w-14 shrink-0 items-center justify-center rounded-xl p-1">
-                        <MotorVisual
-                          categorySlug={category?.slug}
-                          brandSlug={brand?.slug}
-                          model={product.model}
-                          brandName={brand?.englishName}
-                          className="h-full w-full"
-                        />
+                      <span className="glass-stage flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl p-1">
+                        {product.image ? (
+                          <img src={product.image} alt="" className="h-full w-full object-contain" />
+                        ) : (
+                          <MotorVisual
+                            categorySlug={category?.slug}
+                            brandSlug={brand?.slug}
+                            model={product.model}
+                            brandName={brand?.englishName}
+                            className="h-full w-full"
+                          />
+                        )}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[13px] font-semibold text-navy">{product.name}</span>

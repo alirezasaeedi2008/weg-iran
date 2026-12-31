@@ -8,7 +8,8 @@ import { formatDate, formatNumber } from '../../lib/format';
 import type { Article, ArticleIconKey } from '../../types';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState } from '../../components/ui/Primitives';
-import { ARTICLE_ICON_OPTIONS } from '../../components/visuals/ArticleVisual';
+import { ARTICLE_ICON_OPTIONS, ArticleVisual } from '../../components/visuals/ArticleVisual';
+import { ImageUpload } from '../../components/admin/ImageUpload';
 
 interface ArticleForm {
   title: string;
@@ -17,6 +18,7 @@ interface ArticleForm {
   contentText: string;
   readTime: number;
   icon: ArticleIconKey;
+  image?: string;
   published: boolean;
 }
 
@@ -27,6 +29,7 @@ const emptyForm: ArticleForm = {
   contentText: '',
   readTime: 5,
   icon: 'selection',
+  image: undefined,
   published: true,
 };
 
@@ -60,6 +63,7 @@ export default function AdminContent() {
       contentText: article.content.join('\n\n'),
       readTime: article.readTime,
       icon: article.icon,
+      image: article.image,
       published: article.published,
     });
     setErrors({});
@@ -95,6 +99,7 @@ export default function AdminContent() {
       content: paragraphs,
       readTime: Math.max(1, Math.round(Number(form.readTime))),
       icon: form.icon,
+      image: form.image || undefined,
       published: form.published,
     };
     if (editing) {
@@ -163,10 +168,15 @@ export default function AdminContent() {
               {articles.map((article) => (
                 <tr key={article.id}>
                   <td>
-                    <div className="min-w-0">
-                      <p className="line-clamp-1 max-w-[340px] text-[12.5px] font-bold text-ink">{article.title}</p>
-                      <p className="mt-1 line-clamp-2 max-w-[340px] text-[10.5px] leading-5 text-muted">{article.excerpt}</p>
-                      <p className="mt-1 font-mono text-[10px] text-muted/80" dir="ltr">/articles/{article.slug}</p>
+                    <div className="flex items-center gap-3">
+                      <span className="block h-12 w-16 shrink-0 overflow-hidden rounded-xl border border-white/70 bg-white/60">
+                        <ArticleVisual icon={article.icon} image={article.image} className="h-full w-full" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="line-clamp-1 max-w-[320px] text-[12.5px] font-bold text-ink">{article.title}</p>
+                        <p className="mt-1 line-clamp-2 max-w-[320px] text-[10.5px] leading-5 text-muted">{article.excerpt}</p>
+                        <p className="mt-1 font-mono text-[10px] text-muted/80" dir="ltr">/articles/{article.slug}</p>
+                      </div>
                     </div>
                   </td>
                   <td><span className="badge badge-navy">{article.category}</span></td>
@@ -225,6 +235,17 @@ export default function AdminContent() {
             <label htmlFor="article-title" className="label">عنوان مقاله <span className="text-danger-500">*</span></label>
             <input id="article-title" type="text" value={form.title} onChange={(event) => updateField('title', event.target.value)} className="input" placeholder="عنوان جذاب و گویا" aria-invalid={Boolean(errors.title)} />
             {errors.title ? <p role="alert" className="mt-1.5 text-[11.5px] font-medium text-danger-600">{errors.title}</p> : null}
+          </div>
+          <div className="sm:col-span-2">
+            <ImageUpload
+              label="تصویر شاخص مقاله"
+              value={form.image}
+              onChange={(value) => updateField('image', value)}
+              hint="در کارت مقاله، صفحه مقالات و ابتدای صفحه مقاله نمایش داده می‌شود. در صورت عدم آپلود، طرح گرافیکی پیش‌فرض بر اساس آیکون انتخاب می‌شود."
+              maxDimension={1000}
+              quality={0.78}
+              aspectClass="aspect-[16/9]"
+            />
           </div>
           <div>
             <label htmlFor="article-category" className="label">دسته‌بندی <span className="text-danger-500">*</span></label>

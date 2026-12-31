@@ -5,6 +5,7 @@ import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
 import { cn } from '../../lib/cn';
 import { formatNumber, normalizeSearch, salesModeLabels } from '../../lib/format';
+import { categoryOptionLabel, flattenCategoryTree, getCategoryDescendantIds } from '../../lib/categories';
 import type { Product } from '../../types';
 import { Modal } from '../../components/ui/Modal';
 import { EmptyState } from '../../components/ui/Primitives';
@@ -23,9 +24,11 @@ export default function AdminProducts() {
 
   const brands = db.brands;
   const categories = db.categories;
+  const flatCategories = flattenCategoryTree(categories);
 
   const filtered = useMemo(() => {
     const q = normalizeSearch(query);
+    const allowedCategoryIds = categoryFilter === 'all' ? null : new Set(getCategoryDescendantIds(categories, categoryFilter));
     return db.products
       .slice()
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
@@ -34,13 +37,13 @@ export default function AdminProducts() {
         const matchesQuery =
           !q || normalizeSearch(`${product.name} ${product.model} ${product.sku} ${brand?.name ?? ''} ${brand?.englishName ?? ''}`).includes(q);
         if (!matchesQuery) return false;
-        if (categoryFilter !== 'all' && product.categoryId !== categoryFilter) return false;
+        if (allowedCategoryIds && !allowedCategoryIds.has(product.categoryId)) return false;
         if (modeFilter !== 'all' && product.salesMode !== modeFilter) return false;
         if (statusFilter === 'active' && !product.active) return false;
         if (statusFilter === 'inactive' && product.active) return false;
         return true;
       });
-  }, [db.products, db.brands, query, categoryFilter, modeFilter, statusFilter]);
+  }, [db.products, db.brands, categories, query, categoryFilter, modeFilter, statusFilter]);
 
   const hasFilters = Boolean(query.trim()) || categoryFilter !== 'all' || modeFilter !== 'all' || statusFilter !== 'all';
 
@@ -93,8 +96,8 @@ export default function AdminProducts() {
           </label>
           <select value={categoryFilter} onChange={(event) => setCategoryFilter(event.target.value)} className="select h-11 text-[12.5px]" aria-label="فیلتر دسته‌بندی">
             <option value="all">همه دسته‌بندی‌ها</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>{category.name}</option>
+            {flatCategories.map(({ category, depth }) => (
+              <option key={category.id} value={category.id}>{categoryOptionLabel(category, depth)}</option>
             ))}
           </select>
           <select value={modeFilter} onChange={(event) => setModeFilter(event.target.value)} className="select h-11 text-[12.5px]" aria-label="فیلتر حالت فروش">
@@ -158,8 +161,12 @@ export default function AdminProducts() {
                   <tr key={product.id}>
                     <td>
                       <div className="flex items-center gap-3">
-                        <span className="flex h-14 w-16 shrink-0 items-center justify-center rounded-xl border border-white/70 bg-[#F0F4F8] p-1">
-                          <MotorVisual categorySlug={category?.slug} brandSlug={brand?.slug} model={product.model} brandName={brand?.englishName} className="h-full w-full" />
+                        <span className="flex h-14 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/70 bg-[#F0F4F8] p-1">
+                          {product.image ? (
+                            <img src={product.image} alt="" className="h-full w-full object-contain" />
+                          ) : (
+                            <MotorVisual categorySlug={category?.slug} brandSlug={brand?.slug} model={product.model} brandName={brand?.englishName} className="h-full w-full" />
+                          )}
                         </span>
                         <div className="min-w-0">
                           <p className="line-clamp-2 max-w-[270px] text-[12.5px] font-bold leading-5 text-ink">{product.name}</p>

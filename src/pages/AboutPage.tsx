@@ -73,7 +73,7 @@ export default function AboutPage() {
 
           <div className="glass-stage relative aspect-[4/3] overflow-hidden rounded-[28px] p-5 sm:p-8">
             <div className="absolute inset-[12%] rounded-full border border-white/60" aria-hidden="true" />
-            <div className="absolute inset-x-[18%] bottom-[10%] h-8 rounded-full bg-navy/10 blur-2xl" aria-hidden="true" />
+            <div className="absolute inset-x-[18%] bottom-[10%] h-8 rounded-full bg-brand/30 blur-2xl" aria-hidden="true" />
             <MotorVisual
               categorySlug="three-phase"
               brandSlug="motogen"

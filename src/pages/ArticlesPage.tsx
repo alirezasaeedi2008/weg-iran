@@ -49,7 +49,7 @@ export default function ArticlesPage() {
             className={cn(
               'shrink-0 rounded-full px-4 py-2 text-[12px] transition-all duration-300',
               category === 'all'
-                ? 'bg-navy font-semibold text-white shadow-[0_10px_24px_-14px_rgba(20,40,63,0.75)]'
+                ? 'bg-brand font-semibold text-white shadow-[0_10px_24px_-14px_rgba(13,41,90,0.82)]'
                 : 'glass-soft font-medium text-ink/75 hover:bg-white/65 hover:text-navy',
             )}
           >
@@ -64,7 +64,7 @@ export default function ArticlesPage() {
               className={cn(
                 'shrink-0 rounded-full px-4 py-2 text-[12px] transition-all duration-300',
                 category === item
-                  ? 'bg-navy font-semibold text-white shadow-[0_10px_24px_-14px_rgba(20,40,63,0.75)]'
+                  ? 'bg-brand font-semibold text-white shadow-[0_10px_24px_-14px_rgba(13,41,90,0.82)]'
                   : 'glass-soft font-medium text-ink/75 hover:bg-white/65 hover:text-navy',
               )}
             >
@@ -95,7 +95,7 @@ export default function ArticlesPage() {
               className="glass-soft group flex flex-col rounded-[26px] p-3 transition-all duration-500 ease-apple hover:-translate-y-1 hover:bg-white/65 hover:shadow-glass"
             >
               <Link to={`/articles/${article.slug}`} aria-label={`مطالعه ${article.title}`} className="block overflow-hidden rounded-[20px]">
-                <ArticleVisual icon={article.icon} category={article.category} readTime={article.readTime} className="h-40 transition-transform duration-700 ease-apple group-hover:scale-[1.03]" />
+                <ArticleVisual icon={article.icon} image={article.image} category={article.category} readTime={article.readTime} className="h-40 transition-transform duration-700 ease-apple group-hover:scale-[1.03]" />
               </Link>
               <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10.5px] text-muted">

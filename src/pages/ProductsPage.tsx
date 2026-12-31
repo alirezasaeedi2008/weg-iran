@@ -11,6 +11,7 @@ import {
   salesModeLabels,
   toEnglishDigits,
 } from '../lib/format';
+import { flattenCategoryTree, getCategoryDescendantIds } from '../lib/categories';
 import type { Product, ProductFilterState } from '../types';
 import { ProductCard } from '../components/products/ProductCard';
 import { ProductFilters, type ArrayFilterField } from '../components/products/ProductFilters';
@@ -75,6 +76,7 @@ export default function ProductsPage() {
 
   const activeProducts = useMemo(() => db.products.filter((p) => p.active), [db.products]);
   const categories = useMemo(() => db.categories.slice().sort((a, b) => a.order - b.order), [db.categories]);
+  const flatCategories = useMemo(() => flattenCategoryTree(categories), [categories]);
   const brands = useMemo(() => db.brands.slice().sort((a, b) => a.order - b.order), [db.brands]);
   const brandOptions = useMemo(
     () =>
@@ -175,11 +177,11 @@ export default function ProductsPage() {
     const normalizedQuery = normalizeSearch(query);
     const minPrice = filters.priceMin ? Number(filters.priceMin) : null;
     const maxPrice = filters.priceMax ? Number(filters.priceMax) : null;
-    const categoryId = category?.id;
+    const categoryIds = category ? new Set(getCategoryDescendantIds(categories, category.id)) : null;
 
     const list = activeProducts.filter((product) => {
-      if (filters.category && categoryId && product.categoryId !== categoryId) return false;
-      if (filters.category && !categoryId) return false;
+      if (filters.category && categoryIds && !categoryIds.has(product.categoryId)) return false;
+      if (filters.category && !categoryIds) return false;
       if (brandIds.size > 0 && !brandIds.has(product.brandId)) return false;
       if (selectedBuckets.length > 0) {
         const inBucket = selectedBuckets.some((bucket) => product.powerKw >= bucket.min && product.powerKw <= bucket.max);
@@ -228,7 +230,7 @@ export default function ProductsPage() {
       }
     });
   }, [
-    activeProducts, brands, categories, category?.id, filters.brands, filters.category, filters.efficiencies,
+    activeProducts, brands, categories, category, filters.brands, filters.category, filters.efficiencies,
     filters.inStockOnly, filters.ipRatings, filters.mountings, filters.phases, filters.powers, filters.priceMax,
     filters.priceMin, filters.rpms, filters.voltages, query, sort,
   ]);
@@ -320,13 +322,13 @@ export default function ProductsPage() {
           className={cn(
             'shrink-0 rounded-full px-4 py-2 text-[12px] transition-all duration-300',
             !filters.category
-              ? 'bg-navy font-semibold text-white shadow-[0_10px_24px_-14px_rgba(20,40,63,0.75)]'
+              ? 'bg-brand font-semibold text-white shadow-[0_10px_24px_-14px_rgba(13,41,90,0.82)]'
               : 'glass-soft font-medium text-ink/75 hover:bg-white/65 hover:text-navy',
           )}
         >
           همه دسته‌ها
         </button>
-        {categories.map((item) => {
+        {flatCategories.map(({ category: item, depth }) => {
           const active = filters.category === item.slug;
           return (
             <button
@@ -335,12 +337,14 @@ export default function ProductsPage() {
               onClick={() => setCategory(item.slug)}
               aria-pressed={active}
               className={cn(
-                'shrink-0 rounded-full px-4 py-2 text-[12px] transition-all duration-300',
+                'shrink-0 rounded-full transition-all duration-300',
+                depth === 0 ? 'px-4 py-2 text-[12px]' : 'px-3.5 py-1.5 text-[11.5px]',
                 active
-                  ? 'bg-navy font-semibold text-white shadow-[0_10px_24px_-14px_rgba(20,40,63,0.75)]'
+                  ? 'bg-brand font-semibold text-white shadow-[0_10px_24px_-14px_rgba(13,41,90,0.82)]'
                   : 'glass-soft font-medium text-ink/75 hover:bg-white/65 hover:text-navy',
               )}
             >
+              {depth > 0 ? <span className="me-1 inline-block h-1 w-1 rounded-full bg-current align-middle opacity-60" aria-hidden="true" /> : null}
               {item.name}
             </button>
           );
@@ -361,7 +365,7 @@ export default function ProductsPage() {
             />
             <button
               type="submit"
-              className="absolute left-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-navy text-white transition-colors hover:bg-navy-800"
+              className="absolute left-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-brand text-white transition-colors hover:bg-brand-700"
               aria-label="اعمال جستجو"
             >
               <Search className="h-4 w-4" aria-hidden="true" />
@@ -388,7 +392,7 @@ export default function ProductsPage() {
                 aria-pressed={view === 'grid'}
                 aria-label="نمایش شبکه‌ای"
                 title="نمایش شبکه‌ای"
-                className={cn('inline-flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300', view === 'grid' ? 'bg-navy text-white shadow-sm' : 'text-navy/55 hover:bg-white/65 hover:text-navy')}
+                className={cn('inline-flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300', view === 'grid' ? 'bg-brand text-white shadow-sm' : 'text-navy/55 hover:bg-white/65 hover:text-navy')}
               >
                 <LayoutGrid className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -398,7 +402,7 @@ export default function ProductsPage() {
                 aria-pressed={view === 'list'}
                 aria-label="نمایش فهرستی"
                 title="نمایش فهرستی"
-                className={cn('inline-flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300', view === 'list' ? 'bg-navy text-white shadow-sm' : 'text-navy/55 hover:bg-white/65 hover:text-navy')}
+                className={cn('inline-flex h-9 w-9 items-center justify-center rounded-full transition-all duration-300', view === 'list' ? 'bg-brand text-white shadow-sm' : 'text-navy/55 hover:bg-white/65 hover:text-navy')}
               >
                 <List className="h-4 w-4" aria-hidden="true" />
               </button>

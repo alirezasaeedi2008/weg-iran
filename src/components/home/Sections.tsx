@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { formatDate, formatNumber } from '../../lib/format';
+import { getCategoryDescendantIds, getRootCategories } from '../../lib/categories';
 import { BrandMark } from '../visuals/BrandMark';
 import { ArticleVisual } from '../visuals/ArticleVisual';
 import { CategoryIcon } from '../visuals/CategoryIcon';
@@ -46,7 +47,7 @@ function SectionHeading({
 
 export function CategoriesSection() {
   const { db } = useData();
-  const categories = db.categories.slice().sort((a, b) => a.order - b.order);
+  const categories = getRootCategories(db.categories);
   const activeProducts = db.products.filter((p) => p.active);
 
   return (
@@ -58,7 +59,8 @@ export function CategoriesSection() {
       />
       <div className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-5">
         {categories.map((category) => {
-          const count = activeProducts.filter((p) => p.categoryId === category.id).length;
+          const ids = new Set(getCategoryDescendantIds(db.categories, category.id));
+          const count = activeProducts.filter((p) => ids.has(p.categoryId)).length;
           return (
             <Link
               key={category.id}
@@ -87,8 +89,7 @@ export function FeaturedProducts() {
   const { db } = useData();
   const featured = db.products
     .filter((p) => p.active && p.featured)
-    .sort((a, b) => b.popularity - a.popularity)
-    .slice(0, 8);
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
   return (
     <section className="container-page py-8 lg:py-10">
@@ -133,7 +134,7 @@ export function BrandsSection() {
                 title={`${brand.name} — ${brand.country}`}
                 className="opacity-55 transition-all duration-300 hover:-translate-y-0.5 hover:opacity-100"
               >
-                <BrandMark englishName={brand.englishName} color="#14283F" size="lg" />
+                <BrandMark englishName={brand.englishName} logo={brand.logo} color="#14283F" size="lg" />
               </Link>
             ))}
           </div>
@@ -164,7 +165,7 @@ export function SolutionsSection() {
 
   return (
     <section className="container-page py-8 lg:py-10">
-      <div className="relative isolate overflow-hidden rounded-[32px] bg-navy p-6 text-white shadow-float sm:p-9 lg:p-11">
+      <div className="relative isolate overflow-hidden rounded-[32px] bg-[linear-gradient(135deg,#17408A_0%,#0D295A_52%,#081B3C_100%)] p-6 text-white shadow-float sm:p-9 lg:p-11">
         <div className="absolute -left-24 -top-28 h-80 w-80 rounded-full bg-[#F28C28]/20 blur-[90px]" aria-hidden="true" />
         <div className="absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-[#5B8FD9]/25 blur-[100px]" aria-hidden="true" />
         <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-l from-transparent via-white/25 to-transparent" aria-hidden="true" />
@@ -266,7 +267,7 @@ export function ArticlesSection() {
               className="glass-soft group flex flex-col rounded-[26px] p-3 transition-all duration-500 ease-apple hover:-translate-y-1 hover:bg-white/65 hover:shadow-glass"
             >
               <Link to={`/articles/${article.slug}`} aria-label={`مطالعه ${article.title}`} className="block overflow-hidden rounded-[20px]">
-                <ArticleVisual icon={article.icon} category={article.category} readTime={article.readTime} className="h-36 transition-transform duration-700 ease-apple group-hover:scale-[1.03]" />
+                <ArticleVisual icon={article.icon} image={article.image} category={article.category} readTime={article.readTime} className="h-36 transition-transform duration-700 ease-apple group-hover:scale-[1.03]" />
               </Link>
               <div className="flex flex-1 flex-col px-2 pb-2 pt-4">
                 <div className="flex items-center gap-2 text-[10.5px] text-muted">

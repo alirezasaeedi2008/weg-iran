@@ -185,13 +185,17 @@ export default function ComparePage() {
                               className="glass-stage mx-auto block h-28 w-full max-w-[170px] rounded-[20px] p-3"
                               aria-label={`مشاهده ${product.name}`}
                             >
-                              <MotorVisual
-                                categorySlug={category?.slug}
-                                brandSlug={brand?.slug}
-                                model={product.model}
-                                brandName={brand?.englishName}
-                                className="h-full w-full"
-                              />
+                              {product.image ? (
+                                <img src={product.image} alt={product.name} className="h-full w-full object-contain" />
+                              ) : (
+                                <MotorVisual
+                                  categorySlug={category?.slug}
+                                  brandSlug={brand?.slug}
+                                  model={product.model}
+                                  brandName={brand?.englishName}
+                                  className="h-full w-full"
+                                />
+                              )}
                             </Link>
                             <div className="mt-3 flex justify-center">
                               <span className={cn('badge', modeBadge.className)}>{modeBadge.label}</span>

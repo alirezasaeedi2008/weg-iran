@@ -19,7 +19,11 @@ export function Hero() {
 
   const active = slides[index] ?? slides[0];
   const featured =
-    db.products.find((p) => p.featured && p.active) ?? db.products.find((p) => p.active) ?? db.products[0];
+    db.products
+      .filter((p) => p.featured && p.active)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0] ??
+    db.products.find((p) => p.active) ??
+    db.products[0];
   const heroBrand = featured ? db.brands.find((b) => b.id === featured.brandId) : undefined;
   const heroCategory = featured ? db.categories.find((c) => c.id === featured.categoryId) : undefined;
   const activeProducts = db.products.filter((p) => p.active);
@@ -34,7 +38,7 @@ export function Hero() {
               {active.badge}
             </span>
 
-            <h1 className="mt-5 max-w-2xl text-balance text-[33px] font-black leading-[1.5] tracking-[-0.01em] text-navy sm:text-[46px] sm:leading-[1.45] lg:text-[52px] xl:text-[58px]">
+            <h1 className="mt-5 max-w-2xl text-balance text-[33px] font-black leading-[1.5] tracking-[-0.01em] text-brand sm:text-[46px] sm:leading-[1.45] lg:text-[52px] xl:text-[58px]">
               {active.title}
             </h1>
 
@@ -106,24 +110,41 @@ export function Hero() {
             <div className="relative aspect-square w-full">
               <div className="glass absolute inset-[7%] rounded-full" aria-hidden="true" />
               <div className="absolute inset-[21%] rounded-full border border-white/60" aria-hidden="true" />
-              <div className="absolute inset-[10%] rounded-full border border-dashed border-navy/[0.06]" aria-hidden="true" />
-              <div className="absolute inset-x-[18%] bottom-[10%] h-10 rounded-full bg-navy/10 blur-2xl" aria-hidden="true" />
+              <div className="absolute inset-[10%] rounded-full border border-dashed border-brand/15" aria-hidden="true" />
+              <div className="absolute inset-x-[18%] bottom-[10%] h-10 rounded-full bg-brand/30 blur-2xl" aria-hidden="true" />
+              <div className="absolute inset-[17%] rounded-full bg-brand/10 blur-3xl" aria-hidden="true" />
 
-              {featured ? (
+              {active.image ? (
+                <div className="absolute inset-[4%] overflow-hidden rounded-[36px] border border-white/70 bg-white/50 p-2 shadow-glass backdrop-blur-xl">
+                  <img
+                    src={active.image}
+                    alt={active.title}
+                    className="h-full w-full rounded-[28px] object-cover"
+                  />
+                </div>
+              ) : featured ? (
                 <Link
                   to={`/products/${featured.slug}`}
                   className="absolute inset-[2%] block p-3 sm:p-6"
                   aria-label={`مشاهده ${featured.name}`}
                 >
-                  <MotorVisual
-                    categorySlug={heroCategory?.slug}
-                    brandSlug={heroBrand?.slug}
-                    model={featured.model}
-                    sku={featured.sku}
-                    brandName={heroBrand?.englishName}
-                    powerKw={featured.powerKw}
-                    className="h-full w-full drop-shadow-[0_38px_44px_rgba(20,40,63,0.24)] transition-transform duration-700 ease-apple hover:scale-[1.025]"
-                  />
+                  {featured.image ? (
+                    <img
+                      src={featured.image}
+                      alt={featured.name}
+                      className="h-full w-full object-contain drop-shadow-[0_38px_44px_rgba(20,40,63,0.24)] transition-transform duration-700 ease-apple hover:scale-[1.025]"
+                    />
+                  ) : (
+                    <MotorVisual
+                      categorySlug={heroCategory?.slug}
+                      brandSlug={heroBrand?.slug}
+                      model={featured.model}
+                      sku={featured.sku}
+                      brandName={heroBrand?.englishName}
+                      powerKw={featured.powerKw}
+                      className="h-full w-full drop-shadow-[0_38px_44px_rgba(20,40,63,0.24)] transition-transform duration-700 ease-apple hover:scale-[1.025]"
+                    />
+                  )}
                 </Link>
               ) : null}
 

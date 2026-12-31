@@ -248,14 +248,18 @@ export default function AdminOverview() {
                   const category = db.categories.find((item) => item.id === product.categoryId);
                   return (
                     <li key={product.id} className="flex items-center gap-3 px-5 py-3">
-                      <span className="flex h-11 w-14 shrink-0 items-center justify-center rounded-xl border border-white/60 bg-[#F0F4F8] p-1">
-                        <MotorVisual
-                          categorySlug={category?.slug}
-                          brandSlug={brand?.slug}
-                          model={product.model}
-                          brandName={brand?.englishName}
-                          className="h-full w-full"
-                        />
+                      <span className="flex h-11 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/60 bg-[#F0F4F8] p-1">
+                        {product.image ? (
+                          <img src={product.image} alt="" className="h-full w-full object-contain" />
+                        ) : (
+                          <MotorVisual
+                            categorySlug={category?.slug}
+                            brandSlug={brand?.slug}
+                            model={product.model}
+                            brandName={brand?.englishName}
+                            className="h-full w-full"
+                          />
+                        )}
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="line-clamp-1 text-[12px] font-bold text-ink">{product.name}</p>

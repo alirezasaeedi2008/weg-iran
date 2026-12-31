@@ -250,7 +250,7 @@ export default function AdminReports() {
                     <div className="mt-2 flex items-center gap-2">
                       <div className="h-2 flex-1 overflow-hidden rounded-full bg-navy/[0.06]">
                         <div
-                          className={cn('h-full rounded-full', index === 0 ? 'bg-accent' : 'bg-navy')}
+                          className={cn('h-full rounded-full', index === 0 ? 'bg-accent' : 'bg-brand')}
                           style={{ width: `${Math.max(share, 2)}%` }}
                         />
                       </div>

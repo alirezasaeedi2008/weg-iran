@@ -16,6 +16,7 @@ import { useStore } from '../../context/StoreContext';
 import { DEMO_CONTACT } from '../../data/constants';
 import { cn } from '../../lib/cn';
 import { formatNumber } from '../../lib/format';
+import { flattenCategoryTree, getCategoryDescendantIds } from '../../lib/categories';
 import { CategoryIcon } from '../visuals/CategoryIcon';
 import { HeaderSearch } from './HeaderSearch';
 import { Logo } from './Logo';
@@ -57,7 +58,12 @@ export function Header() {
   const categoryRef = useRef<HTMLDivElement>(null);
 
   const categories = db.categories.slice().sort((a, b) => a.order - b.order);
+  const flatCategories = flattenCategoryTree(categories);
   const activeProducts = db.products.filter((p) => p.active);
+  const categoryCount = (categoryId: string) => {
+    const ids = new Set(getCategoryDescendantIds(categories, categoryId));
+    return activeProducts.filter((p) => ids.has(p.categoryId)).length;
+  };
 
   useEffect(() => {
     setMobileOpen(false);
@@ -99,7 +105,7 @@ export function Header() {
     cn(
       'inline-flex h-9 items-center whitespace-nowrap rounded-full px-3.5 text-[13px] transition-all duration-300',
       isActive
-        ? 'bg-white/70 font-semibold text-navy shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]'
+        ? 'bg-brand font-semibold text-white shadow-[0_10px_24px_-14px_rgba(13,41,90,0.85)]'
         : 'font-medium text-ink/65 hover:bg-white/50 hover:text-navy',
     );
 
@@ -140,22 +146,29 @@ export function Header() {
                   </div>
 
                   {categoriesOpen ? (
-                    <div className="glass-strong absolute right-0 top-full z-50 mt-3 w-[330px] rounded-[24px] p-2.5 animate-modal-in">
+                    <div className="glass-strong modal-scroll absolute right-0 top-full z-50 mt-3 max-h-[70vh] w-[330px] overflow-y-auto rounded-[24px] p-2.5 animate-modal-in">
                       <p className="px-3 pb-2 pt-1.5 text-[11px] font-medium text-muted">دسته‌بندی محصولات</p>
                       <div className="space-y-0.5">
-                        {categories.map((category) => {
-                          const count = activeProducts.filter((p) => p.categoryId === category.id).length;
+                        {flatCategories.map(({ category, depth }) => {
+                          const count = categoryCount(category.id);
                           return (
                             <Link
                               key={category.id}
                               to={`/products?category=${category.slug}`}
                               className="group flex items-center gap-3 rounded-[18px] px-3 py-2.5 transition-colors hover:bg-white/70"
+                              style={{ paddingRight: `${12 + depth * 18}px` }}
                             >
-                              <span className="glass-inset flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-navy">
-                                <CategoryIcon icon={category.icon} className="h-4 w-4" />
-                              </span>
+                              {depth === 0 ? (
+                                <span className="glass-inset flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-navy">
+                                  <CategoryIcon icon={category.icon} className="h-4 w-4" />
+                                </span>
+                              ) : (
+                                <span className="flex h-9 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+                                  <span className="h-1.5 w-1.5 rounded-full bg-navy/25" />
+                                </span>
+                              )}
                               <span className="min-w-0 flex-1">
-                                <span className="block text-[13px] font-semibold text-navy">{category.name}</span>
+                                <span className={cn('block text-navy', depth === 0 ? 'text-[13px] font-semibold' : 'text-[12px] font-medium')}>{category.name}</span>
                                 <span className="mt-0.5 block text-[10.5px] text-muted">{formatNumber(count)} محصول نمایشی</span>
                               </span>
                               <ArrowLeft className="h-3.5 w-3.5 text-navy/25 transition-transform duration-300 group-hover:-translate-x-0.5 group-hover:text-navy" aria-hidden="true" />
@@ -165,7 +178,7 @@ export function Header() {
                       </div>
                       <Link
                         to="/products"
-                        className="mt-1.5 flex items-center justify-between rounded-[18px] bg-navy px-4 py-3 text-[12.5px] font-semibold text-white transition-colors hover:bg-navy-800"
+                        className="mt-1.5 flex items-center justify-between rounded-[18px] bg-brand px-4 py-3 text-[12.5px] font-semibold text-white transition-colors hover:bg-brand-700"
                       >
                         مشاهده همه محصولات
                         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -229,7 +242,7 @@ export function Header() {
                     className={({ isActive }) =>
                       cn(
                         'flex items-center justify-between rounded-2xl px-3 py-3 text-[15px] transition-colors',
-                        isActive ? 'bg-white/65 font-bold text-navy' : 'font-medium text-ink/75 hover:bg-white/45 hover:text-navy',
+                        isActive ? 'bg-brand font-bold text-white shadow-[0_10px_24px_-14px_rgba(13,41,90,0.8)]' : 'font-medium text-ink/75 hover:bg-white/45 hover:text-navy',
                       )
                     }
                   >
@@ -243,17 +256,24 @@ export function Header() {
 
               <p className="mb-2 px-3 text-[11px] font-medium text-muted">دسته‌بندی محصولات</p>
               <div className="space-y-0.5">
-                {categories.map((category) => (
+                {flatCategories.map(({ category, depth }) => (
                   <Link
                     key={category.id}
                     to={`/products?category=${category.slug}`}
                     className="flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-white/55"
+                    style={{ paddingRight: `${12 + depth * 18}px` }}
                   >
-                    <span className="glass-inset flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-navy">
-                      <CategoryIcon icon={category.icon} className="h-4 w-4" />
-                    </span>
-                    <span className="flex-1 text-[13px] font-semibold text-navy">{category.name}</span>
-                    <span className="text-[10.5px] text-muted">{formatNumber(activeProducts.filter((p) => p.categoryId === category.id).length)} محصول</span>
+                    {depth === 0 ? (
+                      <span className="glass-inset flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-navy">
+                        <CategoryIcon icon={category.icon} className="h-4 w-4" />
+                      </span>
+                    ) : (
+                      <span className="flex h-9 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+                        <span className="h-1.5 w-1.5 rounded-full bg-navy/25" />
+                      </span>
+                    )}
+                    <span className={cn('flex-1 text-navy', depth === 0 ? 'text-[13px] font-semibold' : 'text-[12px] font-medium')}>{category.name}</span>
+                    <span className="text-[10.5px] text-muted">{formatNumber(categoryCount(category.id))} محصول</span>
                   </Link>
                 ))}
               </div>

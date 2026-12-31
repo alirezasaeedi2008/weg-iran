@@ -76,7 +76,7 @@ export default function AdminQuotes() {
           aria-pressed={statusFilter === 'all'}
           className={cn(
             'rounded-2xl border p-3 text-right transition-all',
-            statusFilter === 'all' ? 'border-navy bg-navy text-white shadow-soft' : 'border-white/65 bg-white/45 hover:bg-white/75',
+            statusFilter === 'all' ? 'border-brand bg-brand text-white shadow-soft' : 'border-white/65 bg-white/45 hover:bg-white/75',
           )}
         >
           <p className="text-xl font-black">{formatNumber(db.quotations.length)}</p>

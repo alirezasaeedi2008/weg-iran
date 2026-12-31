@@ -147,8 +147,12 @@ export default function AdminInventory() {
                   <tr key={product.id}>
                     <td>
                       <div className="flex items-center gap-3">
-                        <span className="flex h-12 w-14 shrink-0 items-center justify-center rounded-xl border border-white/70 bg-[#F0F4F8] p-1">
-                          <MotorVisual categorySlug={category?.slug} brandSlug={brand?.slug} model={product.model} brandName={brand?.englishName} className="h-full w-full" />
+                        <span className="flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/70 bg-[#F0F4F8] p-1">
+                          {product.image ? (
+                            <img src={product.image} alt="" className="h-full w-full object-contain" />
+                          ) : (
+                            <MotorVisual categorySlug={category?.slug} brandSlug={brand?.slug} model={product.model} brandName={brand?.englishName} className="h-full w-full" />
+                          )}
                         </span>
                         <div className="min-w-0">
                           <p className="line-clamp-2 max-w-[250px] text-[12.5px] font-bold leading-5 text-ink">{product.name}</p>

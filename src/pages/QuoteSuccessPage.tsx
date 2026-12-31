@@ -123,7 +123,7 @@ export default function QuoteSuccessPage() {
                         <span
                           className={cn(
                             'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-bold transition-colors',
-                            done ? 'bg-navy text-white' : 'glass-inset text-muted',
+                            done ? 'bg-brand text-white' : 'glass-inset text-muted',
                             current && 'ring-2 ring-accent ring-offset-2 ring-offset-white/40',
                           )}
                         >

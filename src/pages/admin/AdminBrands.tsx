@@ -6,6 +6,7 @@ import { formatNumber } from '../../lib/format';
 import type { Brand } from '../../types';
 import { Modal } from '../../components/ui/Modal';
 import { BrandMark } from '../../components/visuals/BrandMark';
+import { ImageUpload } from '../../components/admin/ImageUpload';
 
 interface BrandForm {
   name: string;
@@ -13,6 +14,7 @@ interface BrandForm {
   country: string;
   description: string;
   color: string;
+  logo?: string;
   order: number;
 }
 
@@ -29,18 +31,20 @@ export default function AdminBrands() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [deleteTarget, setDeleteTarget] = useState<Brand | null>(null);
 
+  const nextOrder = () => (brands.length > 0 ? Math.max(...brands.map((brand) => brand.order)) + 1 : 1);
+
   const productCount = (brandId: string) => db.products.filter((p) => p.brandId === brandId).length;
 
   const openAdd = () => {
     setEditing(null);
-    setForm({ name: '', englishName: '', country: '', description: '', color: DEFAULT_COLOR, order: brands.length + 1 });
+    setForm({ name: '', englishName: '', country: '', description: '', color: DEFAULT_COLOR, order: nextOrder() });
     setErrors({});
     setModalOpen(true);
   };
 
   const openEdit = (brand: Brand) => {
     setEditing(brand);
-    setForm({ name: brand.name, englishName: brand.englishName, country: brand.country, description: brand.description, color: brand.color, order: brand.order });
+    setForm({ name: brand.name, englishName: brand.englishName, country: brand.country, description: brand.description, color: brand.color, logo: brand.logo, order: brand.order });
     setErrors({});
     setModalOpen(true);
   };
@@ -59,7 +63,11 @@ export default function AdminBrands() {
     if (form.country.trim().length < 2) next.country = 'کشور برند را وارد کنید.';
     if (form.description.trim().length < 10) next.description = 'توضیح برند را کامل‌تر بنویسید (حداقل ۱۰ کاراکتر).';
     if (!/^#[0-9a-fA-F]{6}$/.test(form.color.trim())) next.color = 'کد رنگ باید به شکل #RRGGBB باشد.';
+    const orderValue = Math.floor(Number(form.order));
     if (!Number.isFinite(form.order) || form.order < 0) next.order = 'ترتیب نمایش باید صفر یا بزرگ‌تر باشد.';
+    else if (db.brands.some((b) => Math.floor(b.order) === orderValue && b.id !== editing?.id)) {
+      next.order = `ترتیب نمایش ${formatNumber(orderValue)} قبلاً برای برند دیگری استفاده شده است؛ عدد دیگری انتخاب کنید.`;
+    }
     const cleaned = Object.fromEntries(Object.entries(next).filter(([, value]) => value));
     if (Object.keys(cleaned).length > 0) {
       setErrors(cleaned);
@@ -71,6 +79,7 @@ export default function AdminBrands() {
       country: form.country.trim(),
       description: form.description.trim(),
       color: form.color.trim(),
+      logo: form.logo || undefined,
       order: Math.floor(Number(form.order)),
     };
     if (editing) {
@@ -130,11 +139,15 @@ export default function AdminBrands() {
                 <tr key={brand.id}>
                   <td>
                     <div className="flex items-start gap-3">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/70 bg-white/70" aria-hidden="true">
-                        <span className="h-6 w-1.5 rounded-full" style={{ backgroundColor: brand.color }} />
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/70 bg-white/70" aria-hidden="true">
+                        {brand.logo ? (
+                          <img src={brand.logo} alt="" className="h-full w-full object-contain p-1" />
+                        ) : (
+                          <span className="h-6 w-1.5 rounded-full" style={{ backgroundColor: brand.color }} />
+                        )}
                       </span>
                       <div className="min-w-0">
-                        <BrandMark englishName={brand.englishName} color={brand.color} size="sm" />
+                        <BrandMark englishName={brand.englishName} logo={brand.logo} color={brand.color} size="sm" />
                         <p className="mt-1 text-[12px] font-bold text-ink">{brand.name}</p>
                         <p className="mt-0.5 line-clamp-1 max-w-[320px] text-[10.5px] text-muted">{brand.description}</p>
                       </div>
@@ -174,7 +187,7 @@ export default function AdminBrands() {
       </div>
 
       <p className="text-[11px] leading-6 text-muted">
-        حذف برند فقط زمانی امکان‌پذیر است که محصولی با آن برند وجود نداشته باشد. برای برندهای جدید، تصویر محصول با پالت رنگی پیش‌فرض نمایش داده می‌شود و رنگ انتخابی در کارت برند استفاده می‌شود.
+        حذف برند فقط زمانی امکان‌پذیر است که محصولی با آن برند وجود نداشته باشد. ترتیب نمایش هر برند باید یکتا باشد؛ لوگوی آپلودشده در صفحه اصلی، صفحه محصول و پنل مدیریت نمایش داده می‌شود و رنگ برند برای برندهای بدون لوگو به کار می‌رود.
       </p>
 
       <Modal
@@ -211,7 +224,21 @@ export default function AdminBrands() {
               className="input"
               aria-invalid={Boolean(errors.order)}
             />
+            <p className="mt-1.5 text-[10.5px] text-muted">این عدد باید بین برندها یکتا باشد و ترتیب نمایش را تعیین می‌کند.</p>
             {errors.order ? <p role="alert" className="mt-1.5 text-[11.5px] font-medium text-danger-600">{errors.order}</p> : null}
+          </div>
+
+          <div className="sm:col-span-2">
+            <ImageUpload
+              label="لوگو یا تصویر برند"
+              value={form.logo}
+              onChange={(value) => updateField('logo', value)}
+              hint="برای لوگو بهتر است از PNG یا SVG با زمینه شفاف استفاده کنید. تصویر در بخش برندها و صفحه محصول نمایش داده می‌شود."
+              maxDimension={500}
+              quality={0.85}
+              aspectClass="aspect-[16/9]"
+              fit="contain"
+            />
           </div>
           <div className="sm:col-span-2">
             <label htmlFor="brand-color" className="label">رنگ نمایشی برند</label>

@@ -230,6 +230,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   };
 
   const deleteCategory = (id: ID): ActionResult => {
+    if (db.categories.some((c) => c.parentId === id)) {
+      return { ok: false, message: 'این دسته زیر‌دسته دارد؛ ابتدا زیر‌دسته‌ها را حذف یا به دسته دیگری منتقل کنید.' };
+    }
     if (db.products.some((p) => p.categoryId === id)) {
       return { ok: false, message: 'ابتدا محصولات این دسته‌بندی را جابه‌جا یا حذف کنید.' };
     }

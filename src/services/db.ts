@@ -35,18 +35,53 @@ function isValidDatabase(value: unknown): value is Database {
 }
 
 /**
- * پایگاه‌های ذخیره‌شده پیش از افزودن بخش مدیریت کاربران و تنظیمات، این جدول‌ها را
- * ندارند؛ در بارگذاری به‌صورت خودکار با داده‌های اولیه تکمیل می‌شوند تا اطلاعات
- * فعلی فروشگاه از بین نرود.
+ * پایگاه‌های ذخیره‌شده پیش از افزودن بخش مدیریت کاربران و تنظیمات یا ساختار درختی
+ * دسته‌بندی‌ها، این فیلدها را ندارند؛ در بارگذاری به‌صورت خودکار تکمیل می‌شوند تا
+ * اطلاعات فعلی فروشگاه از بین نرود.
  */
 function hydrateDatabase(stored: Database): Database {
   const seed = createSeedDatabase();
+  let changed = false;
+
   const hasAdminUsers = Array.isArray(stored.adminUsers) && stored.adminUsers.length > 0;
   const hasAdminRoles = Array.isArray(stored.adminRoles) && stored.adminRoles.length > 0;
   const hasSettings = Boolean(stored.settings && typeof stored.settings.storeName === 'string');
-  if (hasAdminUsers && hasAdminRoles && hasSettings) return stored;
+  if (!hasAdminUsers || !hasAdminRoles || !hasSettings) changed = true;
+
+  // افزودن parentId به دسته‌بندی‌های قدیمی (سطح اول)
+  const categories = stored.categories.map((category) => {
+    if (category.parentId === undefined) {
+      changed = true;
+      return { ...category, parentId: null };
+    }
+    return category;
+  });
+
+  // یکتا کردن ترتیب نمایش برندها در داده‌های قدیمی (ترتیب تکراری به عدد آزاد بعدی منتقل می‌شود)
+  let brands = stored.brands;
+  const seenOrders = new Set<number>();
+  const duplicateBrandIds = new Set<string>();
+  for (const brand of stored.brands) {
+    const order = Number.isFinite(brand.order) ? Math.floor(brand.order) : 0;
+    if (seenOrders.has(order)) duplicateBrandIds.add(brand.id);
+    else seenOrders.add(order);
+  }
+  if (duplicateBrandIds.size > 0) {
+    let nextOrder = Math.max(0, ...stored.brands.map((brand) => (Number.isFinite(brand.order) ? Math.floor(brand.order) : 0))) + 1;
+    brands = stored.brands.map((brand) => {
+      if (!duplicateBrandIds.has(brand.id)) return brand;
+      const order = nextOrder;
+      nextOrder += 1;
+      changed = true;
+      return { ...brand, order };
+    });
+  }
+
+  if (!changed) return stored;
   return {
     ...stored,
+    categories,
+    brands,
     adminRoles: hasAdminRoles ? stored.adminRoles : seed.adminRoles,
     adminUsers: hasAdminUsers ? stored.adminUsers : seed.adminUsers,
     settings: hasSettings ? stored.settings : seed.settings,

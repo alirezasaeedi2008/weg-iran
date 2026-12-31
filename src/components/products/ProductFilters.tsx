@@ -43,7 +43,7 @@ function OptionRow({
         <input type="checkbox" checked={checked} onChange={onToggle} className="peer sr-only" />
         <span
           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[6px] border transition-all duration-300 ${
-            checked ? 'border-navy bg-navy text-white' : 'border-navy/15 bg-white/55 group-hover:border-navy/30'
+            checked ? 'border-brand bg-brand text-white' : 'border-brand/20 bg-white/55 group-hover:border-brand/40'
           } peer-focus-visible:ring-2 peer-focus-visible:ring-accent/50 peer-focus-visible:ring-offset-2`}
           aria-hidden="true"
         >

@@ -18,6 +18,8 @@ export interface Category {
   name: string;
   description: string;
   icon: CategoryIconKey;
+  /** شناسه دسته والد؛ null یعنی دسته اصلی (سطح اول). */
+  parentId: ID | null;
   order: number;
 }
 
@@ -29,6 +31,8 @@ export interface Brand {
   country: string;
   description: string;
   color: string;
+  /** لوگوی آپلودشده برند (data URL در نسخه نمایشی). */
+  logo?: string;
   order: number;
 }
 
@@ -61,6 +65,8 @@ export interface Product {
   description: string;
   features: string[];
   extraSpecs: SpecRow[];
+  /** تصویر اصلی آپلودشده محصول (data URL در نسخه نمایشی). */
+  image?: string;
   featured: boolean;
   active: boolean;
   popularity: number;
@@ -76,6 +82,8 @@ export interface Article {
   category: string;
   readTime: number;
   icon: ArticleIconKey;
+  /** تصویر شاخص آپلودشده مقاله (data URL در نسخه نمایشی). */
+  image?: string;
   published: boolean;
   createdAt: string;
 }
@@ -89,6 +97,8 @@ export interface Banner {
   primaryLink: string;
   secondaryLabel: string;
   secondaryLink: string;
+  /** تصویر پس‌زمینه/شاخص بنر (data URL در نسخه نمایشی). */
+  image?: string;
   active: boolean;
   order: number;
 }

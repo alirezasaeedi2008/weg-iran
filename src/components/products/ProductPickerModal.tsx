@@ -4,6 +4,7 @@ import { useData } from '../../context/DataContext';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import { formatNumber, normalizeSearch, salesModeLabels } from '../../lib/format';
+import { categoryOptionLabel, flattenCategoryTree, getCategoryDescendantIds } from '../../lib/categories';
 import { Modal } from '../ui/Modal';
 import { EmptyState } from '../ui/Primitives';
 import { MotorVisual } from '../visuals/MotorVisual';
@@ -15,18 +16,21 @@ export function ProductPickerModal({ open, onClose }: { open: boolean; onClose: 
   const [query, setQuery] = useState('');
   const [categoryId, setCategoryId] = useState('all');
 
+  const flatCategories = useMemo(() => flattenCategoryTree(db.categories), [db.categories]);
+
   const filtered = useMemo(() => {
     const q = normalizeSearch(query);
+    const allowedCategoryIds = categoryId === 'all' ? null : new Set(getCategoryDescendantIds(db.categories, categoryId));
     return db.products
       .filter((p) => p.active)
-      .filter((p) => (categoryId === 'all' ? true : p.categoryId === categoryId))
+      .filter((p) => (allowedCategoryIds ? allowedCategoryIds.has(p.categoryId) : true))
       .filter((p) => {
         if (!q) return true;
         const brand = db.brands.find((b) => b.id === p.brandId);
         return normalizeSearch(`${p.name} ${p.model} ${p.sku} ${brand?.name ?? ''}`).includes(q);
       })
       .sort((a, b) => b.popularity - a.popularity);
-  }, [db.products, db.brands, query, categoryId]);
+  }, [db.products, db.brands, db.categories, query, categoryId]);
 
   const handleAdd = (productId: string, name: string) => {
     const result = addToQuote(productId, 1);
@@ -65,14 +69,11 @@ export function ProductPickerModal({ open, onClose }: { open: boolean; onClose: 
           aria-label="فیلتر دسته‌بندی"
         >
           <option value="all">همه دسته‌بندی‌ها</option>
-          {db.categories
-            .slice()
-            .sort((a, b) => a.order - b.order)
-            .map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
+          {flatCategories.map(({ category, depth }) => (
+            <option key={category.id} value={category.id}>
+              {categoryOptionLabel(category, depth)}
+            </option>
+          ))}
         </select>
       </div>
 
@@ -90,14 +91,18 @@ export function ProductPickerModal({ open, onClose }: { open: boolean; onClose: 
             const draftLine = quoteDraft.find((line) => line.productId === product.id);
             return (
               <li key={product.id} className="flex items-center gap-3 rounded-[20px] border border-white/55 bg-white/35 p-2.5 transition-colors hover:bg-white/55">
-                <div className="glass-stage flex h-16 w-20 shrink-0 items-center justify-center rounded-2xl p-1.5">
-                  <MotorVisual
-                    categorySlug={category?.slug}
-                    brandSlug={brand?.slug}
-                    model={product.model}
-                    brandName={brand?.englishName}
-                    className="h-full w-full"
-                  />
+                <div className="glass-stage flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl p-1.5">
+                  {product.image ? (
+                    <img src={product.image} alt="" className="h-full w-full object-contain" />
+                  ) : (
+                    <MotorVisual
+                      categorySlug={category?.slug}
+                      brandSlug={brand?.slug}
+                      model={product.model}
+                      brandName={brand?.englishName}
+                      className="h-full w-full"
+                    />
+                  )}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-1 text-[12.5px] font-semibold text-navy">{product.name}</p>

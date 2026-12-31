@@ -39,6 +39,7 @@ export const seedCategories: Category[] = [
     name: 'الکتروموتور سه فاز',
     description: 'انتخاب پرکاربرد صنایع برای پمپ، فن، کمپرسور و خطوط تولید.',
     icon: 'threePhase',
+    parentId: null,
     order: 1,
   },
   {
@@ -47,6 +48,7 @@ export const seedCategories: Category[] = [
     name: 'الکتروموتور تک فاز',
     description: 'مناسب تجهیزات سبک، کارگاهی و مصارف تک فاز ۲۲۰ ولت.',
     icon: 'singlePhase',
+    parentId: null,
     order: 2,
   },
   {
@@ -55,6 +57,7 @@ export const seedCategories: Category[] = [
     name: 'الکتروموتور ضد انفجار',
     description: 'برای محیط‌های با ریسک بالا و کاربردهای نفت، گاز و پتروشیمی.',
     icon: 'explosionProof',
+    parentId: null,
     order: 3,
   },
   {
@@ -63,6 +66,7 @@ export const seedCategories: Category[] = [
     name: 'الکتروموتور ترمزدار',
     description: 'ترمز الکترومغناطیسی برای بالابر، جرثقیل و توقف دقیق تجهیزات.',
     icon: 'brakeMotor',
+    parentId: null,
     order: 4,
   },
   {
@@ -71,6 +75,7 @@ export const seedCategories: Category[] = [
     name: 'گیربکس و متعلقات',
     description: 'موتورگیربکس‌های حلزونی و هلیکال برای دور پایین و گشتاور بالا.',
     icon: 'gearbox',
+    parentId: null,
     order: 5,
   },
 ];

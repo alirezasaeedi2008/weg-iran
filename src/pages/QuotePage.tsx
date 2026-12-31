@@ -295,13 +295,17 @@ export default function QuotePage() {
                             className="glass-stage flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl p-1.5"
                             aria-label={`مشاهده ${item.product.name}`}
                           >
-                            <MotorVisual
-                              categorySlug={item.categorySlug}
-                              brandSlug={item.brandSlug}
-                              model={item.product.model}
-                              brandName={item.brandName}
-                              className="h-full w-full"
-                            />
+                            {item.product.image ? (
+                              <img src={item.product.image} alt={item.product.name} className="h-full w-full object-contain" />
+                            ) : (
+                              <MotorVisual
+                                categorySlug={item.categorySlug}
+                                brandSlug={item.brandSlug}
+                                model={item.product.model}
+                                brandName={item.brandName}
+                                className="h-full w-full"
+                              />
+                            )}
                           </Link>
                           <div className="min-w-0">
                             <p className="text-[10.5px] text-muted">

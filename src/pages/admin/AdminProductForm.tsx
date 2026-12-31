@@ -5,14 +5,18 @@ import { emptyProductInput, useData, type ProductInput } from '../../context/Dat
 import { useToast } from '../../context/ToastContext';
 import { cn } from '../../lib/cn';
 import { formatNumber, toEnglishDigits } from '../../lib/format';
+import { categoryOptionLabel, flattenCategoryTree, getCategoryPath } from '../../lib/categories';
 import type { Phase, Product, SalesMode, SpecRow } from '../../types';
 import { EmptyState } from '../../components/ui/Primitives';
+import { ImageUpload } from '../../components/admin/ImageUpload';
 
 type ProductFormState = Omit<ProductInput, 'features' | 'extraSpecs' | 'price'> & {
   priceInput: string;
   featuresText: string;
   extraSpecs: SpecRow[];
 };
+
+const SKU_PATTERN = /^[A-Z0-9_-]+$/;
 
 const IP_OPTIONS = ['IP54', 'IP55', 'IP65', 'IP66', 'IP67', 'IP68'];
 const EFFICIENCY_OPTIONS = ['IE1', 'IE2', 'IE3', 'IE4'];
@@ -42,6 +46,7 @@ function buildInitial(product: Product | undefined, defaultCategoryId: string, d
       description: product.description,
       featuresText: product.features.join('\n'),
       extraSpecs: product.extraSpecs.map((spec) => ({ ...spec })),
+      image: product.image,
       featured: product.featured,
       active: product.active,
       popularity: product.popularity,
@@ -67,6 +72,7 @@ function buildInitial(product: Product | undefined, defaultCategoryId: string, d
     warrantyMonths: empty.warrantyMonths,
     shortDescription: empty.shortDescription,
     description: empty.description,
+    image: empty.image,
     featured: empty.featured,
     active: empty.active,
     popularity: empty.popularity,
@@ -93,6 +99,7 @@ export default function AdminProductForm() {
   const { db, createProduct, updateProduct } = useData();
 
   const categories = db.categories.slice().sort((a, b) => a.order - b.order);
+  const flatCategories = flattenCategoryTree(categories);
   const brands = db.brands.slice().sort((a, b) => a.order - b.order);
   const existing = id ? db.products.find((product) => product.id === id) : undefined;
   const defaultCategoryId = categories.find((c) => c.slug === 'three-phase')?.id ?? categories[0]?.id ?? '';
@@ -107,10 +114,20 @@ export default function AdminProductForm() {
   };
 
   const handleCategoryChange = (categoryId: string) => {
-    const category = categories.find((c) => c.id === categoryId);
-    const phase: Phase = category?.slug === 'single-phase' ? 'single' : 'three';
+    const path = getCategoryPath(categories, categoryId);
+    const phase: Phase = path.some((item) => item.slug === 'single-phase') ? 'single' : 'three';
     setForm((prev) => ({ ...prev, categoryId, phase }));
     setErrors((prev) => ({ ...prev, categoryId: '' }));
+  };
+
+  const handleSkuChange = (rawValue: string) => {
+    const converted = toEnglishDigits(rawValue).toUpperCase();
+    const cleaned = converted.replace(/[^A-Z0-9_-]/g, '');
+    setForm((prev) => ({ ...prev, sku: cleaned }));
+    setErrors((prev) => ({
+      ...prev,
+      sku: converted !== cleaned ? 'کد کالا فقط می‌تواند شامل حروف و اعداد انگلیسی، خط تیره و زیرخط باشد.' : '',
+    }));
   };
 
   const addSpecRow = () => {
@@ -133,14 +150,17 @@ export default function AdminProductForm() {
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
     const next: Record<string, string> = {};
-    const skuClean = form.sku.trim().toUpperCase();
+    const skuConverted = toEnglishDigits(form.sku).trim().toUpperCase();
+    const skuClean = skuConverted.replace(/[^A-Z0-9_-]/g, '');
     const priceClean = Number(toEnglishDigits(form.priceInput).replace(/[^\d]/g, ''));
 
     if (form.name.trim().length < 3) next.name = 'نام محصول را کامل وارد کنید (حداقل ۳ کاراکتر).';
     if (!form.categoryId) next.categoryId = 'دسته‌بندی محصول را انتخاب کنید.';
     if (!form.brandId) next.brandId = 'برند محصول را انتخاب کنید.';
     if (form.model.trim().length < 2) next.model = 'مدل محصول را وارد کنید.';
-    if (skuClean.length < 2) next.sku = 'کد کالا (SKU) را وارد کنید.';
+    if (skuConverted !== skuClean || (skuClean && !SKU_PATTERN.test(skuClean))) {
+      next.sku = 'کد کالا باید فقط با حروف و اعداد انگلیسی (بدون حروف فارسی) و خط تیره وارد شود.';
+    } else if (skuClean.length < 2) next.sku = 'کد کالا (SKU) را وارد کنید.';
     else if (db.products.some((p) => p.sku.toUpperCase() === skuClean && p.id !== id)) next.sku = 'این کد کالا قبلاً برای محصول دیگری ثبت شده است.';
     if (form.shortDescription.trim().length < 10) next.shortDescription = 'توضیح کوتاه را کامل‌تر بنویسید (حداقل ۱۰ کاراکتر).';
     if (form.description.trim().length < 20) next.description = 'توضیحات کامل را وارد کنید (حداقل ۲۰ کاراکتر).';
@@ -195,6 +215,7 @@ export default function AdminProductForm() {
       extraSpecs: form.extraSpecs
         .map((row) => ({ label: row.label.trim(), value: row.value.trim() }))
         .filter((row) => row.label && row.value),
+      image: form.image || undefined,
       featured: form.featured,
       active: form.active,
       popularity: Math.min(100, Math.max(0, Math.round(Number(form.popularity)))),
@@ -265,6 +286,19 @@ export default function AdminProductForm() {
             <FieldError message={errors.name} />
           </div>
 
+          <div className="sm:col-span-2">
+            <ImageUpload
+              label="تصویر محصول"
+              value={form.image}
+              onChange={(value) => update('image', value)}
+              hint="تصویر روی کارت محصول، صفحه محصول و بخش منتخب نمایش داده می‌شود. تصویر به‌صورت خودکار فشرده می‌شود؛ در نسخه واقعی در Supabase Storage ذخیره خواهد شد."
+              maxDimension={1000}
+              quality={0.78}
+              aspectClass="aspect-[4/3]"
+              fit="contain"
+            />
+          </div>
+
           <div>
             <label htmlFor="product-category" className="label">دسته‌بندی <span className="text-danger-500">*</span></label>
             <select
@@ -275,8 +309,8 @@ export default function AdminProductForm() {
               aria-invalid={Boolean(errors.categoryId)}
             >
               <option value="">انتخاب دسته‌بندی</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>{category.name}</option>
+              {flatCategories.map(({ category, depth }) => (
+                <option key={category.id} value={category.id}>{categoryOptionLabel(category, depth)}</option>
               ))}
             </select>
             <FieldError message={errors.categoryId} />
@@ -320,12 +354,16 @@ export default function AdminProductForm() {
               id="product-sku"
               type="text"
               value={form.sku}
-              onChange={(event) => update('sku', event.target.value)}
+              onChange={(event) => handleSkuChange(event.target.value)}
               className={cn(inputClass('sku'), 'font-mono text-[12.5px]')}
               placeholder="مثلاً WI-1001"
               dir="ltr"
+              inputMode="text"
+              autoCapitalize="characters"
+              spellCheck={false}
               aria-invalid={Boolean(errors.sku)}
             />
+            <p className="mt-1.5 text-[10.5px] text-muted">فقط حروف و اعداد انگلیسی، خط تیره و زیرخط مجاز است.</p>
             <FieldError message={errors.sku} />
           </div>
 

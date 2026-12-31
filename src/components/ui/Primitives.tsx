@@ -162,7 +162,7 @@ export function Pagination({
             className={cn(
               'inline-flex h-10 min-w-10 items-center justify-center rounded-full px-3 text-[13px] font-semibold transition-all duration-300',
               item === page
-                ? 'bg-navy text-white shadow-[0_10px_24px_-14px_rgba(20,40,63,0.75)]'
+                ? 'bg-brand text-white shadow-[0_10px_24px_-14px_rgba(13,41,90,0.82)]'
                 : 'border border-white/65 bg-white/40 text-navy backdrop-blur-xl hover:bg-white/75',
             )}
           >

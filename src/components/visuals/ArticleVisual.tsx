@@ -39,13 +39,22 @@ const TONES: Record<ArticleIconKey, { bg: string; icon: string; orb: string }> =
 
 export function ArticleVisual({
   icon,
+  image,
   className,
 }: {
   icon: ArticleIconKey;
+  image?: string;
   category?: string;
   readTime?: number;
   className?: string;
 }) {
+  if (image) {
+    return (
+      <div className={cn('relative isolate overflow-hidden bg-[#E8EFF8]', className)}>
+        <img src={image} alt="" className="h-full w-full object-cover" loading="lazy" />
+      </div>
+    );
+  }
   const Icon = ICONS[icon] ?? ListChecks;
   const tone = TONES[icon] ?? TONES.selection;
   return (

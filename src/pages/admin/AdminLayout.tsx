@@ -155,7 +155,7 @@ export default function AdminLayout() {
                       cn(
                         'group relative flex items-center gap-2.5 rounded-2xl px-3 py-[7px] text-[12.5px] transition-all duration-300 ease-apple',
                         isActive
-                          ? 'bg-navy font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_12px_26px_-16px_rgba(20,40,63,0.8)]'
+                          ? 'bg-brand font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_12px_26px_-16px_rgba(13,41,90,0.85)]'
                           : 'font-medium text-ink/75 hover:bg-white/60 hover:text-navy',
                       )
                     }
@@ -181,7 +181,7 @@ export default function AdminLayout() {
       <div className="px-3 pb-3 pt-1">
         <div className="admin-tile flex items-center justify-between gap-2 px-3 py-2">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-navy text-[12px] font-black text-accent" aria-hidden="true">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-brand text-[12px] font-black text-accent-300" aria-hidden="true">
               {(currentUser?.name ?? 'مدیر نمایشی').slice(0, 1)}
             </span>
             <span className="min-w-0">

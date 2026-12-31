@@ -6,6 +6,7 @@ import { cn } from '../../lib/cn';
 import { formatNumber } from '../../lib/format';
 import type { Banner } from '../../types';
 import { Modal } from '../../components/ui/Modal';
+import { ImageUpload } from '../../components/admin/ImageUpload';
 
 interface BannerForm {
   badge: string;
@@ -15,6 +16,7 @@ interface BannerForm {
   primaryLink: string;
   secondaryLabel: string;
   secondaryLink: string;
+  image?: string;
   active: boolean;
   order: number;
 }
@@ -27,6 +29,7 @@ const emptyForm: BannerForm = {
   primaryLink: '/products',
   secondaryLabel: 'درخواست استعلام قیمت',
   secondaryLink: '/quote',
+  image: undefined,
   active: true,
   order: 1,
 };
@@ -60,6 +63,7 @@ export default function AdminBanners() {
       primaryLink: banner.primaryLink,
       secondaryLabel: banner.secondaryLabel,
       secondaryLink: banner.secondaryLink,
+      image: banner.image,
       active: banner.active,
       order: banner.order,
     });
@@ -96,6 +100,7 @@ export default function AdminBanners() {
       primaryLink: form.primaryLink.trim(),
       secondaryLabel: form.secondaryLabel.trim(),
       secondaryLink: form.secondaryLink.trim(),
+      image: form.image || undefined,
       active: form.active,
       order: Math.floor(Number(form.order)),
     };
@@ -159,7 +164,13 @@ export default function AdminBanners() {
         <div className="grid gap-4 xl:grid-cols-2">
           {banners.map((banner) => (
             <article key={banner.id} className={cn('card overflow-hidden', !banner.active && 'opacity-75')}>
-              <div className="relative overflow-hidden bg-navy p-4 text-white sm:p-5">
+              <div className="relative overflow-hidden bg-[linear-gradient(135deg,#17408A_0%,#0D295A_55%,#081B3C_100%)] p-4 text-white sm:p-5">
+                {banner.image ? (
+                  <>
+                    <img src={banner.image} alt="" className="absolute inset-0 h-full w-full object-cover" />
+                    <div className="absolute inset-0 bg-[#081B3C]/70" aria-hidden="true" />
+                  </>
+                ) : null}
                 <div className="pattern-grid-dark absolute inset-0 opacity-70" aria-hidden="true" />
                 <div className="absolute -left-10 -top-10 h-36 w-36 rounded-full bg-accent/10 blur-2xl" aria-hidden="true" />
                 <div className="relative">
@@ -258,6 +269,17 @@ export default function AdminBanners() {
             <label htmlFor="banner-secondary-link" className="label">لینک دکمه دوم <span className="text-danger-500">*</span></label>
             <input id="banner-secondary-link" type="text" value={form.secondaryLink} onChange={(event) => updateField('secondaryLink', event.target.value)} className="input font-mono text-[12px]" placeholder="/quote" dir="ltr" aria-invalid={Boolean(errors.secondaryLink)} />
             {errors.secondaryLink ? <p role="alert" className="mt-1.5 text-[11.5px] font-medium leading-5 text-danger-600">{errors.secondaryLink}</p> : null}
+          </div>
+          <div className="sm:col-span-2">
+            <ImageUpload
+              label="تصویر بنر (اختیاری)"
+              value={form.image}
+              onChange={(value) => updateField('image', value)}
+              hint="در صورت آپلود، تصویر در بخش اصلی صفحه اصلی (هیرو) به‌جای تصویر محصول منتخب نمایش داده می‌شود. نسبت پیشنهادی ۱:۱ یا ۴:۳."
+              maxDimension={1400}
+              quality={0.78}
+              aspectClass="aspect-[16/9]"
+            />
           </div>
           <div>
             <label htmlFor="banner-order" className="label">ترتیب نمایش</label>

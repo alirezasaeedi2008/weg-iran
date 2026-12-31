@@ -25,6 +25,7 @@ import {
   salesModeDescription,
   salesModeLabels,
 } from '../lib/format';
+import { getCategoryPath } from '../lib/categories';
 import type { Product } from '../types';
 import { ProductCard } from '../components/products/ProductCard';
 import { Breadcrumbs, EmptyState, QuantityStepper } from '../components/ui/Primitives';
@@ -194,7 +195,10 @@ export default function ProductDetailPage() {
       <Breadcrumbs
         items={[
           { label: 'محصولات', to: '/products' },
-          ...(category ? [{ label: category.name, to: `/products?category=${category.slug}` }] : []),
+          ...getCategoryPath(db.categories, product.categoryId).map((item) => ({
+            label: item.name,
+            to: `/products?category=${item.slug}`,
+          })),
           { label: product.name },
         ]}
       />
@@ -203,27 +207,37 @@ export default function ProductDetailPage() {
         <section aria-label="گالری تصاویر محصول" className="lg:sticky lg:top-[96px]">
           <div className="glass rounded-[32px] p-3 sm:p-4">
             <div className="glass-stage relative aspect-[4/3] overflow-hidden rounded-[26px]">
-              <MotorVisual
-                categorySlug={category?.slug}
-                brandSlug={brand?.slug}
-                view={view}
-                model={product.model}
-                sku={product.sku}
-                brandName={brand?.englishName}
-                powerKw={product.powerKw}
-                powerHp={product.powerHp}
-                rpm={product.rpm}
-                voltage={product.voltage}
-                phase={product.phase}
-                ipRating={product.ipRating}
-                efficiencyClass={product.efficiencyClass}
-                mounting={product.mounting}
-                className="relative h-full w-full p-4 sm:p-9"
-              />
+              {product.image && view === 'main' ? (
+                <img
+                  src={product.image}
+                  alt={product.name}
+                  className="h-full w-full object-contain p-4 sm:p-8"
+                />
+              ) : (
+                <MotorVisual
+                  categorySlug={category?.slug}
+                  brandSlug={brand?.slug}
+                  view={view}
+                  model={product.model}
+                  sku={product.sku}
+                  brandName={brand?.englishName}
+                  powerKw={product.powerKw}
+                  powerHp={product.powerHp}
+                  rpm={product.rpm}
+                  voltage={product.voltage}
+                  phase={product.phase}
+                  ipRating={product.ipRating}
+                  efficiencyClass={product.efficiencyClass}
+                  mounting={product.mounting}
+                  className="relative h-full w-full p-4 sm:p-9"
+                />
+              )}
               <span className="absolute right-4 top-4 rounded-full border border-white/65 bg-white/65 px-3 py-1.5 text-[10.5px] font-medium text-navy backdrop-blur-xl">
                 داده نمایشی
               </span>
-              <span className="absolute bottom-4 left-4 text-[10px] text-muted/75">تصویر شماتیک نمایشی</span>
+              <span className="absolute bottom-4 left-4 text-[10px] text-muted/75">
+                {product.image && view === 'main' ? 'تصویر محصول' : 'تصویر شماتیک نمایشی'}
+              </span>
             </div>
 
             <div className="mt-3 grid grid-cols-3 gap-2">
@@ -243,23 +257,27 @@ export default function ProductDetailPage() {
                     )}
                   >
                     <span className="glass-stage block h-16 overflow-hidden rounded-xl sm:h-20">
-                      <MotorVisual
-                        categorySlug={category?.slug}
-                        brandSlug={brand?.slug}
-                        view={item.key}
-                        model={product.model}
-                        sku={product.sku}
-                        brandName={brand?.englishName}
-                        powerKw={product.powerKw}
-                        powerHp={product.powerHp}
-                        rpm={product.rpm}
-                        voltage={product.voltage}
-                        phase={product.phase}
-                        ipRating={product.ipRating}
-                        efficiencyClass={product.efficiencyClass}
-                        mounting={product.mounting}
-                        className="h-full w-full p-1"
-                      />
+                      {product.image && item.key === 'main' ? (
+                        <img src={product.image} alt="" className="h-full w-full object-contain p-1" />
+                      ) : (
+                        <MotorVisual
+                          categorySlug={category?.slug}
+                          brandSlug={brand?.slug}
+                          view={item.key}
+                          model={product.model}
+                          sku={product.sku}
+                          brandName={brand?.englishName}
+                          powerKw={product.powerKw}
+                          powerHp={product.powerHp}
+                          rpm={product.rpm}
+                          voltage={product.voltage}
+                          phase={product.phase}
+                          ipRating={product.ipRating}
+                          efficiencyClass={product.efficiencyClass}
+                          mounting={product.mounting}
+                          className="h-full w-full p-1"
+                        />
+                      )}
                     </span>
                     <span className={cn('mt-1.5 block text-[10.5px] font-medium', active ? 'text-navy' : 'text-muted group-hover:text-navy')}>
                       {item.label}
@@ -273,7 +291,7 @@ export default function ProductDetailPage() {
 
         <section aria-label="اطلاعات محصول">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            {brand ? <BrandMark englishName={brand.englishName} color="#14283F" size="sm" /> : null}
+            {brand ? <BrandMark englishName={brand.englishName} logo={brand.logo} color="#14283F" size="sm" /> : null}
             <span className="h-1 w-1 rounded-full bg-navy/20" aria-hidden="true" />
             <span className="text-[12px] font-medium text-muted">{category?.name}</span>
           </div>
